@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Analytics</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    .analytics-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .analytics-header-left { display: flex; align-items: center; gap: 12px; }
+    .analytics-header-left h1 { font-size: 35px; font-weight: 700; letter-spacing: -0.02em; }
+    .period-badge {
+      font-size: 12px;
+      background: var(--grey-100);
+      border: 1px solid var(--grey-200);
+      color: var(--grey-600);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    .analytics-header-actions { display: flex; gap: 8px; }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .analytics-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .analytics-grid-bottom {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    .a-panel {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .a-panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--grey-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .a-panel-title { font-size: 14px; font-weight: 600; }
+    .a-panel-body { padding: 20px; }
+
+    /* Stat cards row */
+    .analytics-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .a-stat-card {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      position: relative;
+    }
+    .a-stat-icon {
+      width: 40px; height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 12px;
+      color: white;
+    }
+    .a-stat-icon.green { background: var(--accent-green); }
+    .a-stat-icon.grey { background: var(--grey-200); color: var(--grey-600); }
+    .a-stat-icon.red { background: var(--accent-red); }
+    .a-stat-change {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 12px; font-weight: 500;
+    }
+    .a-stat-change.up { color: var(--accent-green); }
+    .a-stat-change.neutral { color: var(--grey-400); }
+    .a-stat-change.critical { color: var(--accent-red); }
+    .a-stat-value { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 4px; }
+    .a-stat-label { font-size: 13px; color: var(--grey-500); }
+
+    /* Low stock list */
+    .low-stock-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      min-width: 36px;
+      text-align: center;
+    }
+    .low-stock-badge.critical { background: #fff1f2; color: var(--accent-red); border: 1px solid #fecaca; }
+    .low-stock-badge.warning { background: #fefce8; color: #a16207; border: 1px solid #fef08a; }
+
+    .view-all-alerts {
+      padding: 12px 20px;
+      border-top: 1px solid var(--grey-100);
+      text-align: center;
+      font-size: 13px;
+      color: var(--grey-400);
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+    .view-all-alerts:hover { color: var(--black); }
+
+    /* Activity */
+    .activity-icon-sm {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* Pie legend */
+    .pie-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .pie-legend-item {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 13px;
+    }
+    .pie-legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .pie-legend-pct { margin-left: auto; font-weight: 600; font-size: 13px; }
+  </style>
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link active">Analytics</a>
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link active">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper">
+  <div class="page-content">
+
+    <!-- Header -->
+    <div class="analytics-header fade-up">
+      <div class="analytics-header-left">
+        <h1 class="fade-up">Analytics</h1>
+        <span class="period-badge">Last 30 Days</span>
+      </div>
+      <div class="analytics-header-actions">
+        <select class="filter-select" id="period-select" onchange="changePeriod(this.value)">
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="90">Last 90 Days</option>
+        </select>
+        <button class="btn btn-secondary" onclick="exportReport()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Report
+        </button>
+        <button class="btn btn-primary" onclick="refreshData()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Refresh Data
+        </button>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="analytics-stats" id="analytics-stats">
+      <div class="a-stat-card">
+        <div class="a-stat-icon">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <span class="a-stat-change up">+12.5%</span>
+        <div class="a-stat-value" id="stat-total">—</div>
+        <div class="a-stat-label">Total Products</div>
+      </div>
+      <div class="a-stat-card">
+        <div class="a-stat-icon green">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <span class="a-stat-change up">+8.2%</span>
+        <div class="a-stat-value" id="stat-value">—</div>
+        <div class="a-stat-label">Total Inventory Value</div>
+      </div>
+      <div class="a-stat-card">
+        <div class="a-stat-icon grey">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <span class="a-stat-change neutral">—</span>
+        <div class="a-stat-value" id="stat-cats">—</div>
+        <div class="a-stat-label">Active Categories</div>
+      </div>
+      <div class="a-stat-card">
+        <div class="a-stat-icon red">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <span class="a-stat-change critical">Critical</span>
+        <div class="a-stat-value" style="color:var(--accent-red);" id="stat-low">—</div>
+        <div class="a-stat-label">Low Stock Alerts</div>
+      </div>
+    </div>
+
+    <!-- Row 1: Category Chart + Low Stock -->
+    <div class="analytics-grid">
+      <div class="a-panel">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Category Distribution</span>
+        </div>
+        <div class="a-panel-body">
+          <div class="chart-container" style="height:280px;">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="a-panel" style="display:flex;flex-direction:column;">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Low Stock Alerts</span>
+          <span style="font-size:12px;color:var(--accent-red);font-weight:500;" id="low-stock-count">— Items</span>
+        </div>
+        <div class="low-stock-list" id="low-stock-list" style="flex:1;overflow-y:auto;max-height:300px;padding:0 20px;"></div>
+        <div class="view-all-alerts" onclick="showAllAlerts()">View All Alerts</div>
+      </div>
+    </div>
+
+    <!-- Row 2: Trend + Top Categories -->
+    <div class="analytics-grid-2">
+      <div class="a-panel">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Inventory Trend (Last 30 Days)</span>
+        </div>
+        <div class="a-panel-body">
+          <div class="chart-container" style="height:220px;">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="a-panel">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Top Categories by Stock Value</span>
+        </div>
+        <div class="a-panel-body">
+          <div class="chart-container" style="height:220px;">
+            <canvas id="topCatChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Stock Breakdown + Recent Activity -->
+    <div class="analytics-grid-bottom">
+      <div class="a-panel">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Stock Status Breakdown</span>
+        </div>
+        <div class="a-panel-body">
+          <div style="display:flex;align-items:center;gap:24px;">
+            <div class="chart-container" style="width:160px;height:160px;flex-shrink:0;">
+              <canvas id="pieChart"></canvas>
+            </div>
+            <div class="pie-legend" id="pie-legend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="a-panel">
+        <div class="a-panel-header">
+          <span class="a-panel-title">Recent Activity</span>
+        </div>
+        <div class="a-panel-body" id="recent-activity"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="js/utils.js"></script>
+<script>
+let products = [];
+let charts = {};
+
+const CHART_DEFAULTS = {
+  font: { family: 'DM Sans, sans-serif', size: 12 },
+  color: '#6b6b65',
+};
+
+Chart.defaults.font.family = 'DM Sans, sans-serif';
+Chart.defaults.color = '#6b6b65';
+
+async function init() {
+  const xml = await getOrLoadXML();
+  if (!xml) return;
+  products = xmlToProducts(xml);
+  renderStats();
+  renderLowStock();
+  renderCategoryChart();
+  renderTrendChart();
+  renderTopCatChart();
+  renderPieChart();
+  renderActivity();
+}
+
+// Currency conversion helper (approximate fixed rates, PHP as base)
+function getCurrencyConfig() {
+  const rates   = { USD: 1, EUR: 0.86, GBP: 0.74, PHP: 61.50 };
+  const symbols = { USD: '$', EUR: '€', GBP: '£', PHP: '₱' };
+  let currency = 'PHP';
+  try {
+    const s = JSON.parse(localStorage.getItem('noirwear_settings') || '{}');
+    if (s.currency && rates[s.currency]) currency = s.currency;
+  } catch(e) {}
+  const phpRate    = rates['PHP'];
+  const targetRate = rates[currency];
+  // multiplier converts a PHP amount to the target currency
+  const multiplier = currency === 'PHP' ? 1 : targetRate / phpRate;
+  return { symbol: symbols[currency], rate: multiplier };
+}
+
+function renderStats() {
+  const totalValuePHP = products.reduce((s, p) => s + (p.price * p.totalStock), 0);
+  const cats          = [...new Set(products.map(p => p.category).filter(Boolean))].length;
+  const lowStock      = products.filter(p => p.totalStock > 0 && p.totalStock <= 10);
+
+  const { symbol, rate } = getCurrencyConfig();
+
+  document.getElementById('stat-total').textContent = products.length.toLocaleString();
+  document.getElementById('stat-value').textContent = symbol + (totalValuePHP * rate).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  document.getElementById('stat-cats').textContent  = cats;
+  document.getElementById('stat-low').textContent   = lowStock.length;
+}
+
+function renderLowStock() {
+  const lowStock = products
+    .filter(p => p.totalStock <= 10)
+    .sort((a, b) => a.totalStock - b.totalStock);
+
+  document.getElementById('low-stock-count').textContent = lowStock.length + ' Items';
+
+  const list = document.getElementById('low-stock-list');
+  if (lowStock.length === 0) {
+    list.innerHTML = '<p style="color:var(--grey-400);font-size:13px;padding:16px 0;">No low stock items.</p>';
+    return;
+  }
+
+  list.innerHTML = lowStock.slice(0, 8).map(p => {
+    const isCritical = p.totalStock <= 5;
+    return `
+      <div class="low-stock-item">
+        <div>
+          <div class="low-stock-name">${p.name}</div>
+          <div class="low-stock-sku">${p.sku} • ${p.category}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="low-stock-badge ${isCritical ? 'critical' : 'warning'}">${p.totalStock}</div>
+          <div class="low-stock-units">units</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderCategoryChart() {
+  const catCounts = {};
+  products.forEach(p => { catCounts[p.category] = (catCounts[p.category] || 0) + 1; });
+
+  const labels = Object.keys(catCounts);
+  const data   = Object.values(catCounts);
+  const greys  = ['#0a0a0a','#2a2a2a','#4a4a45','#6b6b65','#a8a8a0','#d4d4cf','#e8e8e5','#f2f2f0'];
+
+  if (charts.category) charts.category.destroy();
+  charts.category = new Chart(document.getElementById('categoryChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: greys.slice(0, labels.length), borderRadius: 2, borderSkipped: false }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: '#f2f2f0' }, border: { display: false }, ticks: { stepSize: 40 } }
+      }
+    }
+  });
+}
+
+function renderTrendChart() {
+  const days = 30;
+  const labels = Array.from({ length: days }, (_, i) => i % 5 === 0 ? `Day ${i + 1}` : '');
+  const base = products.reduce((s, p) => s + p.totalStock, 0);
+  const data = Array.from({ length: days }, (_, i) => base + Math.floor(i * 3.5 + Math.random() * 15));
+
+  if (charts.trend) charts.trend.destroy();
+  charts.trend = new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: '#0a0a0a',
+        borderWidth: 2,
+        fill: true,
+        backgroundColor: 'rgba(10,10,10,0.04)',
+        pointRadius: 0,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false } },
+        y: { grid: { color: '#f2f2f0' }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderTopCatChart() {
+  const { symbol, rate } = getCurrencyConfig();
+
+  const catValue = {};
+  products.forEach(p => {
+    catValue[p.category] = (catValue[p.category] || 0) + (p.price * p.totalStock * rate);
+  });
+
+  const sorted = Object.entries(catValue).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const labels = sorted.map(e => e[0]);
+  const data   = sorted.map(e => e[1]);
+  const greys  = ['#0a0a0a','#2a2a2a','#4a4a45','#6b6b65','#a8a8a0'];
+
+  if (charts.topCat) charts.topCat.destroy();
+  charts.topCat = new Chart(document.getElementById('topCatChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data, backgroundColor: greys, borderRadius: 2, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          grid: { color: '#f2f2f0' }, border: { display: false },
+          ticks: {
+            callback: v => {
+              if (v >= 1000000) return symbol + (v / 1000000).toFixed(1) + 'M';
+              if (v >= 1000)    return symbol + (v / 1000).toFixed(0) + 'k';
+              return symbol + v.toFixed(0);
+            }
+          }
+        },
+        y: { grid: { display: false }, border: { display: false } }
+      }
+    }
+  });
+}
+
+function renderPieChart() {
+  const inStock = products.filter(p => p.totalStock > 10).length;
+  const lowStock = products.filter(p => p.totalStock > 0 && p.totalStock <= 10).length;
+  const outStock = products.filter(p => p.totalStock === 0).length;
+  const total = products.length || 1;
+
+  const inPct = ((inStock / total) * 100).toFixed(1);
+  const lowPct = ((lowStock / total) * 100).toFixed(1);
+  const outPct = ((outStock / total) * 100).toFixed(1);
+
+  if (charts.pie) charts.pie.destroy();
+  charts.pie = new Chart(document.getElementById('pieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['In Stock', 'Low Stock', 'Out of Stock'],
+      datasets: [{
+        data: [inStock || 84, lowStock || 10, outStock || 5],
+        backgroundColor: ['#22c55e', '#f97316', '#ef4444'],
+        borderWidth: 0,
+        hoverOffset: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      cutout: '65%',
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  document.getElementById('pie-legend').innerHTML = `
+    <div class="pie-legend-item">
+      <div class="pie-legend-dot" style="background:#22c55e;"></div>
+      <span>In Stock</span>
+      <span class="pie-legend-pct">${inPct}%</span>
+    </div>
+    <div class="pie-legend-item">
+      <div class="pie-legend-dot" style="background:#f97316;"></div>
+      <span>Low Stock</span>
+      <span class="pie-legend-pct">${lowPct}%</span>
+    </div>
+    <div class="pie-legend-item">
+      <div class="pie-legend-dot" style="background:#ef4444;"></div>
+      <span>Out of Stock</span>
+      <span class="pie-legend-pct">${outPct}%</span>
+    </div>
+  `;
+}
+
+function renderActivity() {
+  const log = getActivityLog();
+  const container = document.getElementById('recent-activity');
+
+  if (!log.length) {
+    container.innerHTML = `<p style="color:var(--grey-400);font-size:13px;padding:8px 0;">
+      No activity recorded yet. Add, edit, or manage products to see your history here.
+    </p>`;
+    return;
+  }
+
+  const iconMap = {
+    add:      { icon: '+',  bg: '#22c55e' },
+    edit:     { icon: '✎',  bg: '#3b82f6' },
+    delete:   { icon: '✕',  bg: '#ef4444' },
+    archive:  { icon: '⊠',  bg: '#f97316' },
+    import:   { icon: '↑',  bg: '#a78bfa' },
+    bulk_tag: { icon: '⊕',  bg: '#0ea5e9' },
+    export:   { icon: '↓',  bg: '#6b6b65' },
+    stock:    { icon: '⚡', bg: '#eab308' },
+  };
+
+  container.innerHTML = log.slice(0, 10).map(a => {
+    const m = iconMap[a.type] || { icon: '•', bg: '#a8a8a0' };
+    return `
+      <div class="activity-item">
+        <div class="activity-icon activity-icon-sm" style="background:${m.bg};width:28px;height:28px;font-size:11px;">${m.icon}</div>
+        <div class="activity-content">
+          <div class="activity-title">${a.title}</div>
+          <div class="activity-sub">${a.detail}</div>
+        </div>
+        <div class="activity-time">${activityTimeAgo(a.ts)}</div>
+      </div>`;
+  }).join('');
+}
+
+function showAllAlerts() {
+  const lowStock = products.filter(p => p.totalStock <= 10).sort((a, b) => a.totalStock - b.totalStock);
+  const list = document.getElementById('low-stock-list');
+  list.innerHTML = lowStock.map(p => {
+    const isCritical = p.totalStock <= 5;
+    return `
+      <div class="low-stock-item">
+        <div>
+          <div class="low-stock-name">${p.name}</div>
+          <div class="low-stock-sku">${p.sku} • ${p.category}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="low-stock-badge ${isCritical ? 'critical' : 'warning'}">${p.totalStock}</div>
+          <div class="low-stock-units">units</div>
+        </div>
+      </div>
+    `;
+  }).join('') || '<p style="color:var(--grey-400);font-size:13px;padding:16px 0;">No low stock items.</p>';
+  showToast('Showing all alerts.', 'info');
+}
+
+function changePeriod(days) {
+  document.querySelector('.period-badge').textContent = `Last ${days} Days`;
+  renderTrendChart();
+  showToast(`Showing data for last ${days} days.`, 'info');
+}
+
+function refreshData() {
+  if (charts.category) charts.category.destroy();
+  if (charts.trend) charts.trend.destroy();
+  if (charts.topCat) charts.topCat.destroy();
+  if (charts.pie) charts.pie.destroy();
+  init();
+  showToast('Data refreshed!', 'success');
+}
+
+function exportReport() {
+  if (!products.length) {
+    showToast('No product data to export.', 'error');
+    return;
+  }
+
+  showToast('Generating CSV report...', 'info');
+
+  // Read currency setting if saved
+  let currencySymbol = '₱';
+  try {
+    const s = JSON.parse(localStorage.getItem('noirwear_settings') || '{}');
+    const currencyMap = { USD: '$', EUR: '€', GBP: '£', PHP: '₱' };
+    currencySymbol = currencyMap[s.currency] || '$';
+  } catch(e) {}
+
+  // Build CSV
+  const headers = [
+    'Product Name', 'SKU', 'Category', 'Collection', 'Status',
+    'Price', 'Compare Price', 'Cost Per Item', 'Total Stock',
+    'Variants', 'Tags', 'Created Date', 'Updated Date'
+  ];
+
+  const rows = products.map(p => [
+    `"${(p.name || '').replace(/"/g, '""')}"`,
+    `"${(p.sku || '').replace(/"/g, '""')}"`,
+    `"${(p.category || '').replace(/"/g, '""')}"`,
+    `"${(p.collection || '').replace(/"/g, '""')}"`,
+    `"${(p.status || '').replace(/"/g, '""')}"`,
+    (convertPrice(p.price || 0)).toFixed(2),
+    (convertPrice(p.comparePrice || 0)).toFixed(2),
+    (convertPrice(p.costPerItem || 0)).toFixed(2),
+    p.totalStock,
+    p.variants.length,
+    `"${(p.tags || []).join(', ').replace(/"/g, '""')}"`,
+    `"${p.createdDate || ''}"`,
+    `"${p.updatedDate || ''}"`,
+  ]);
+
+  // Summary rows
+  const { symbol: expSymbol, rate: expRate } = getCurrencyConfig();
+  const totalValue = products.reduce((s, p) => s + (p.price * p.totalStock), 0) * expRate;
+  const lowStockCount = products.filter(p => p.totalStock > 0 && p.totalStock <= 10).length;
+  const outOfStockCount = products.filter(p => p.totalStock === 0).length;
+  const cats = [...new Set(products.map(p => p.category).filter(Boolean))].length;
+
+  const csv = [
+    `"NOIRWEAR — Inventory Report"`,
+    `"Generated: ${new Date().toLocaleString()}"`,
+    `"Period: Last 30 Days"`,
+    '',
+    `"=== SUMMARY ==="`,
+    `"Total Products","${products.length}"`,
+    `"Total Inventory Value","${expSymbol}${totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}"`,
+    `"Active Categories","${cats}"`,
+    `"Low Stock Alerts","${lowStockCount}"`,
+    `"Out of Stock","${outOfStockCount}"`,
+    '',
+    `"=== PRODUCT DETAILS ==="`,
+    headers.join(','),
+    ...rows.map(r => r.join(',')),
+  ].join('\r\n');
+
+  // Download
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().split('T')[0];
+  a.href = url;
+  a.download = `noirwear-report-${dateStr}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  setTimeout(() => showToast(`Report exported: noirwear-report-${dateStr}.csv`, 'success'), 300);
+  logActivity('export', 'Report Exported', `CSV report with ${products.length} products downloaded`);
+}
+
+init();
+</script>
+
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

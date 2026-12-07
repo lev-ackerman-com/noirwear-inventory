@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Product Inventory</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  
+  <style>
+    .inv-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .inv-header-title h1 {
+      font-size: 35px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .inv-header-title p {
+      font-size: 14px;
+      color: var(--grey-500);
+      margin-top: 4px;
+    }
+    .filters-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 16px;
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+    .clear-filters-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--grey-500);
+      background: none;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      margin-left: auto;
+    }
+    .clear-filters-btn:hover {
+      color: var(--black);
+      border-color: var(--grey-400);
+      background: var(--grey-100);
+    }
+    .sort-label {
+      font-size: 13px;
+      color: var(--grey-500);
+    }
+    .no-results {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--grey-400);
+      font-size: 14px;
+    }
+
+    /* ── Toolbar enhancements ── */
+    .toolbar-select-all {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--grey-600);
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--grey-200);
+      background: var(--white);
+      transition: all var(--transition);
+      user-select: none;
+    }
+    .toolbar-select-all:hover { border-color: var(--black); }
+    .toolbar-select-all input[type=checkbox] {
+      width: 14px; height: 14px;
+      accent-color: var(--black);
+      cursor: pointer;
+    }
+
+    /* Selection mode toolbar */
+    .toolbar-selection-bar {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      background: var(--black);
+      color: var(--white);
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .toolbar-selection-bar.visible { display: flex; }
+    .toolbar-selection-bar .sel-count {
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .toolbar-selection-bar .sel-action {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255,255,255,0.1);
+      color: var(--white);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: background var(--transition);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .toolbar-selection-bar .sel-action:hover { background: rgba(255,255,255,0.2); }
+    .toolbar-selection-bar .sel-action.danger { background: rgba(239,68,68,0.25); border-color: rgba(239,68,68,0.4); }
+    .toolbar-selection-bar .sel-action.danger:hover { background: rgba(239,68,68,0.4); }
+    .toolbar-selection-bar .sel-deselect {
+      margin-left: auto;
+      opacity: 0.6;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .toolbar-selection-bar .sel-deselect:hover { opacity: 1; }
+
+    /* ── Image click overlay ── */
+    .product-card-image {
+      position: relative;
+    }
+    .img-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      transition: background 0.28s ease;
+      z-index: 1;
+    }
+    .img-overlay-icon {
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: #fff;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(6px);
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .product-card-image:hover .img-overlay {
+      background: rgba(0, 0, 0, 0.28);
+    }
+    .product-card-image:hover .img-overlay-icon {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Card enter animation — used by renderGrid, avoids inline-style flicker */
+    .product-card.card-enter {
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    .product-card {
+      will-change: opacity, transform;
+      transition: opacity 0.90s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 1s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  border-color 1s ease,
+                  box-shadow 1s ease;
+    }
+
+    /* Product card selected state */
+    .product-card.selected {
+      border-color: var(--black) !important;
+      box-shadow: 0 0 0 2px var(--black);
+    }
+    .product-card-checkbox {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--black);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    /* ── Saved Views Dropdown ── */
+
+    /* ── Bulk Tag Modal ── */
+    .bulk-tag-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .bulk-tag-modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .bulk-tag-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+    }
+    .bulk-tag-modal {
+      position: relative;
+      z-index: 1;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: min(420px, 92vw);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .bulk-tag-modal-overlay.open .bulk-tag-modal { transform: translateY(0) scale(1); }
+    .btm-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .btm-sub { font-size: 13px; color: var(--grey-500); margin-bottom: 20px; }
+    .btm-label { font-size: 12px; font-weight: 600; color: var(--grey-600); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .btm-tag-input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btm-tag-input {
+      flex: 1;
+      font-size: 13px;
+      padding: 8px 12px;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-sm);
+      outline: none;
+      color: var(--black);
+    }
+    .btm-tag-input:focus { border-color: var(--black); }
+    .btm-add-tag-btn {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--black);
+      color: var(--white);
+      cursor: pointer;
+      transition: opacity var(--transition);
+    }
+    .btm-add-tag-btn:hover { opacity: 0.8; }
+    .btm-tags-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 32px;
+      margin-bottom: 20px;
+      padding: 8px;
+      border: 1px dashed var(--grey-200);
+      border-radius: var(--radius-sm);
+      background: var(--grey-100);
+    }
+    .btm-tag-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--black);
+      color: var(--white);
+    }
+    .btm-tag-chip .remove-chip {
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      opacity: 0.6;
+    }
+    .btm-tag-chip .remove-chip:hover { opacity: 1; }
+    .btm-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+
+    /* ── Archive Confirm Modal ── */
+    .archive-modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .archive-modal-overlay.open { opacity: 1; pointer-events: all; }
+    .archive-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+    }
+    .archive-modal {
+      position: relative;
+      z-index: 1;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      width: min(380px, 92vw);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .archive-modal-overlay.open .archive-modal { transform: translateY(0) scale(1); }
+    .archive-icon {
+      width: 44px; height: 44px;
+      background: rgba(249,115,22,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .archive-modal-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .archive-modal-text { font-size: 13px; color: var(--grey-500); line-height: 1.6; margin-bottom: 24px; }
+    .archive-modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── Image Viewer Lightbox ── */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .lightbox-overlay.open { pointer-events: all; }
+    .lightbox-backdrop {
+      position: absolute;
+      inset: 0;
+      /* Start unblurred — transition blur and background together smoothly */
+      backdrop-filter: blur(0px) brightness(1);
+      -webkit-backdrop-filter: blur(0px) brightness(1);
+      background: rgba(0,0,0,0);
+      transition: backdrop-filter 0.38s ease,
+                  -webkit-backdrop-filter 0.38s ease,
+                  background 0.38s ease;
+    }
+    .lightbox-overlay.open .lightbox-backdrop {
+      backdrop-filter: blur(18px) brightness(0.35);
+      -webkit-backdrop-filter: blur(18px) brightness(0.35);
+      background: rgba(0,0,0,0.6);
+    }
+    .lightbox-card {
+      position: relative;
+      z-index: 1;
+      background: #111;
+      border-radius: 18px;
+      overflow: visible; /* allow nav buttons to bleed outside */
+      width: min(520px, 92vw);
+      max-height: 92svh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.7);
+      transform: scale(0.88) translateY(24px);
+      transition: transform 0.38s cubic-bezier(0.34,1.56,0.64,1), opacity 0.32s ease;
+      opacity: 0;
+    }
+    /* Clip internal content (image, info) but not the nav buttons */
+    .lightbox-img-wrap { border-radius: 18px 18px 0 0; overflow: hidden; position: relative; }
+    .lightbox-overlay.open .lightbox-card { transform: scale(1) translateY(0); opacity: 1; }
+    .lightbox-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4/5;
+      max-height: 52svh;
+      background: #0a0a0a;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lightbox-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .lightbox-img-wrap img.fade-out { opacity: 0; transform: scale(0.97); }
+    .lightbox-nav-btn {
+      position: absolute;
+      top: 40%;
+      transform: translateY(-50%);
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+      backdrop-filter: blur(8px);
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .lightbox-nav-btn:hover {
+      background: rgba(255,255,255,0.32);
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+    }
+    /* Stick out beyond the card edges */
+    .lightbox-nav-btn.prev { left: -22px; }
+    .lightbox-nav-btn.next { right: -22px; }
+    .lightbox-nav-btn:disabled { opacity: 0.2; cursor: default; transform: translateY(-50%); }
+    .lightbox-dots {
+      position: absolute;
+      bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 6px; z-index: 2;
+    }
+    .lightbox-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: background 0.18s, transform 0.18s; }
+    .lightbox-dot.active { background: #fff; transform: scale(1.35); }
+    .lightbox-info { padding: 16px 20px 10px; background: #111; }
+    .lightbox-product-name { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.01em; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lightbox-pic-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.1em; display: flex; align-items: center; gap: 6px; }
+    .lightbox-pic-label .tag { background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 20px; font-size: 10px; }
+    .lightbox-close {
+      position: absolute; top: 14px; right: 14px; z-index: 3;
+      width: 34px; height: 34px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%;
+      color: #fff; font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      line-height: 1;
+      transition: background 0.18s, transform 0.18s;
+      backdrop-filter: blur(6px);
+    }
+    .lightbox-close:hover { background: rgba(255,255,255,0.2); transform: rotate(90deg) scale(1.1); }
+    .lightbox-thumb-strip { display: flex; gap: 6px; padding: 10px 20px 16px; background: #111; overflow-x: auto; flex-shrink: 0; }
+    .lightbox-thumb { width: 52px; height: 52px; border-radius: 8px; overflow: hidden; cursor: pointer; border: 2px solid transparent; transition: border-color 0.18s, transform 0.18s; flex-shrink: 0; }
+    .lightbox-thumb:hover { transform: scale(1.06); }
+    .lightbox-thumb.active { border-color: #fff; }
+    .lightbox-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ── Zoom Lens ── */
+    .lb-zoom-lens {
+      position: absolute;
+      width: 88px;
+      height: 88px;
+      border: 2px solid rgba(255,255,255,0.65);
+      border-radius: 50%;
+      pointer-events: none;
+      display: none;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.35), inset 0 0 0 1px rgba(0,0,0,0.1);
+      z-index: 5;
+    }
+    .lb-zoom-window {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      left: calc(50% + 350px);
+      padding-top: 20vw;
+      width: 220px;
+      height: 220px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,255,255,0.18);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.75);
+      overflow: hidden;
+      pointer-events: none;
+      display: none;
+      z-index: 10001;
+      background: #0a0a0a;
+    }
+    /* On mobile: show zoom as picture-in-picture inside the image */
+    @media (max-width: 600px) {
+      .lb-zoom-window {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        left: auto;
+        transform: none;
+        width: 110px;
+        height: 110px;
+        border-radius: 12px;
+        z-index: 20;
+      }
+    }
+    .lb-zoom-window img {
+      position: absolute;
+      max-width: none;
+      width: auto;
+      height: auto;
+    }
+    .lb-zoom-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 0.07em;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 4;
+      transition: opacity 0.25s;
+      text-transform: uppercase;
+    }
+    .lightbox-img-wrap:hover .lb-zoom-hint { opacity: 0; }
+    .lightbox-img-wrap { cursor: crosshair; }
+    @media (max-width: 600px) {
+      .lb-zoom-hint { display: none; }
+      .lightbox-img-wrap { cursor: default; }
+      .lb-zoom-lens { display: none !important; } /* lens not needed on touch */
+    }
+  </style>
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link active">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link active">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper">
+  <div class="page-content">
+
+    <!-- Header -->
+    <div class="inv-header fade-up">
+      <div class="inv-header-title">
+        <h1>Product Inventory</h1>
+        <p>Manage your complete product catalog and stock levels</p>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="window.location='add-product.html'">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Add Product
+      </button>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-bar">
+      <div class="search-bar" style="max-width:320px;">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" class="search-input" placeholder="Search by name, SKU, category, collection, price, tag..." id="search-input" />
+      </div>
+      <select class="filter-select" id="filter-category">
+        <option value="">All Categories</option>
+      </select>
+      <select class="filter-select" id="filter-collection">
+        <option value="">All Collections</option>
+      </select>
+      <select class="filter-select" id="filter-status">
+        <option value="">All Status</option>
+        <option>Active</option>
+        <option>Draft</option>
+      </select>
+      <select class="filter-select" id="filter-stock">
+        <option value="">Stock Level</option>
+        <option value="low">Low Stock</option>
+        <option value="out">Out of Stock</option>
+        <option value="in">In Stock</option>
+      </select>
+      <button class="clear-filters-btn" id="clear-filters-btn" onclick="resetFilters()" style="display:none;">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- Selection Action Bar (visible when items selected) -->
+    <div class="toolbar-selection-bar" id="selection-bar">
+      <span><span class="sel-count" id="sel-count">0</span> selected</span>
+      <span class="sel-action" onclick="exportCSV()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export Selected
+      </span>
+      <span class="sel-action" onclick="openBulkTagModal()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Bulk Tag
+      </span>
+      <span class="sel-action danger" onclick="openArchiveModal()">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        Archive Selected
+      </span>
+      <span class="sel-deselect" onclick="clearSelection()">✕ Deselect all</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <!-- Select All -->
+        <label class="toolbar-select-all" title="Select all visible products">
+          <input type="checkbox" id="select-all-cb" onchange="toggleSelectAll(this.checked)" />
+          Select All
+        </label>
+
+        <!-- Export -->
+        <span class="toolbar-action" onclick="exportCSV()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export
+        </span>
+
+        <!-- Bulk Tag -->
+        <span class="toolbar-action" id="bulk-tag-btn" onclick="openBulkTagModal()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          Bulk Tag
+        </span>
+
+        <!-- Archive -->
+        <span class="toolbar-action" id="archive-btn" onclick="openArchiveModal()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+          Archive Selected
+        </span>
+      </div>
+      <div class="toolbar-right">
+        <span class="sort-label">Sort by:</span>
+        <select class="filter-select" id="sort-select">
+          <option>Recently Added</option>
+          <option>Name A-Z</option>
+          <option>Price High-Low</option>
+          <option>Stock Low-High</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="product-grid" id="product-grid">
+      <p style="color:var(--grey-400);font-size:13px;padding:40px 0;">Loading products...</p>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" id="pagination"></div>
+
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-title">Delete Product</div>
+    <div class="modal-text">Are you sure you want to delete this product? This action cannot be undone and will permanently remove it from your records.</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn btn-danger" id="modal-confirm">Delete Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bulk Tag Modal -->
+<div class="bulk-tag-modal-overlay" id="bulk-tag-modal">
+  <div class="bulk-tag-backdrop" onclick="closeBulkTagModal()"></div>
+  <div class="bulk-tag-modal">
+    <div class="btm-title">Bulk Tag</div>
+    <div class="btm-sub" id="btm-sub">Existing tags are pre-loaded. Add new ones or remove to update.</div>
+    <div class="btm-label">Tags</div>
+    <div class="btm-tag-input-row">
+      <input type="text" class="btm-tag-input" id="btm-tag-input" placeholder="Type a tag and press Enter..." />
+      <button class="btm-add-tag-btn" onclick="addBulkTag()">Add</button>
+    </div>
+    <div class="btm-tags-preview" id="btm-tags-preview">
+      <span style="font-size:12px;color:var(--grey-400);align-self:center;">No tags added yet</span>
+    </div>
+    <div class="btm-actions">
+      <button class="btn btn-secondary" onclick="closeBulkTagModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="applyBulkTags()">Apply to Selected</button>
+    </div>
+  </div>
+</div>
+
+<!-- Archive Confirm Modal -->
+<div class="archive-modal-overlay" id="archive-modal">
+  <div class="archive-backdrop" onclick="closeArchiveModal()"></div>
+  <div class="archive-modal">
+    <div class="archive-icon">
+      <svg width="22" height="22" fill="none" stroke="var(--accent-orange)" stroke-width="2" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+    </div>
+    <div class="archive-modal-title">Archive Selected Products</div>
+    <div class="archive-modal-text" id="archive-modal-text">
+      This will set <strong id="archive-count">0</strong> product(s) to <strong>Draft</strong> status. They will remain in your catalog but won't be visible to customers.
+    </div>
+    <div class="archive-modal-actions">
+      <button class="btn btn-secondary" onclick="closeArchiveModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="confirmArchive()" style="background:var(--accent-orange);border-color:var(--accent-orange);">Archive Products</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<!-- Image Viewer Lightbox -->
+<div class="lightbox-overlay" id="lightbox">
+  <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+  <div class="lightbox-card">
+    <button class="lightbox-close" id="lightbox-close">&#xd7;</button>
+    <!-- Nav buttons outside img-wrap so they're not clipped by overflow:hidden -->
+    <button class="lightbox-nav-btn prev" id="lb-prev">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button class="lightbox-nav-btn next" id="lb-next">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <div class="lightbox-img-wrap">
+      <img id="lightbox-img" src="" alt="" />
+      <div class="lightbox-dots" id="lightbox-dots"></div>
+      <div class="lb-zoom-lens" id="lb-zoom-lens"></div>
+      <div class="lb-zoom-hint" id="lb-zoom-hint">Hover to zoom</div>
+      <!-- zoom window inside wrap so mobile absolute positioning works as PiP -->
+      <div class="lb-zoom-window" id="lb-zoom-window"><img id="lb-zoom-img" src="" alt="" /></div>
+    </div>
+    <div class="lightbox-info">
+      <div class="lightbox-product-name" id="lb-product-name"></div>
+      <div class="lightbox-pic-label">
+        <span id="lb-pic-counter"></span>
+        <span class="tag" id="lb-pic-type"></span>
+      </div>
+    </div>
+    <div class="lightbox-thumb-strip" id="lightbox-thumbs"></div>
+  </div>
+  <!-- Zoom window: outside card, fixed right of it -->
+</div>
+
+<script src="js/utils.js"></script>
+<script>
+// =============================================
+//  STATE
+// =============================================
+// getPageSize() is now read dynamically so settings changes take effect
+function getPageSize() { return getItemsPerPage(); }
+let allProducts = [];
+let filteredProducts = [];
+let currentPage = 1;
+let pendingDeleteId = null;
+let selectedIds = new Set();
+let pendingBulkTags = [];
+
+
+// =============================================
+//  INIT
+// =============================================
+async function init() {
+  const xml = await getOrLoadXML();
+  if (!xml) {
+    document.getElementById('product-grid').innerHTML =
+      '<p style="color:var(--grey-400);padding:40px 0;">No data found.</p>';
+    return;
+  }
+  const rawProducts = xmlToProducts(xml);
+  // Resolve all image keys -> base64 from IndexedDB in parallel
+  allProducts = await Promise.all(rawProducts.map(async p => {
+    const images = p.images && p.images.length
+      ? await loadProductImages(p.images)
+      : (p.image ? await loadProductImages([{ type: 'main', src: p.image }]) : []);
+    const mainSrc = images[0]?.src || '';
+    return { ...p, images, image: mainSrc };
+  }));
+  populateFilterDropdowns();
+  applyFilters();
+}
+
+// =============================================
+//  FILTERS & RENDER
+// =============================================
+// Populate category + collection dropdowns from actual product data
+function populateFilterDropdowns() {
+  const categories  = [...new Set(allProducts.map(p => p.category).filter(Boolean))].sort();
+  const collections = [...new Set(allProducts.map(p => p.collection).filter(Boolean))].sort();
+
+  const catSel  = document.getElementById('filter-category');
+  const collSel = document.getElementById('filter-collection');
+  const prevCat  = catSel.value;
+  const prevColl = collSel.value;
+
+  catSel.innerHTML  = '<option value="">All Categories</option>' +
+    categories.map(c => `<option value="${c}">${c}</option>`).join('');
+  collSel.innerHTML = '<option value="">All Collections</option>' +
+    collections.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  // Restore previous selections if still valid
+  if (prevCat  && categories.includes(prevCat))   catSel.value  = prevCat;
+  if (prevColl && collections.includes(prevColl)) collSel.value = prevColl;
+}
+
+function resetFilters() {
+  document.getElementById('search-input').value      = '';
+  document.getElementById('filter-category').value   = '';
+  document.getElementById('filter-collection').value = '';
+  document.getElementById('filter-status').value     = '';
+  document.getElementById('filter-stock').value      = '';
+  document.getElementById('sort-select').value       = 'Recently Added';
+  applyFilters();
+}
+
+function updateClearBtn() {
+  const active =
+    document.getElementById('search-input').value.trim() !== '' ||
+    document.getElementById('filter-category').value   !== '' ||
+    document.getElementById('filter-collection').value !== '' ||
+    document.getElementById('filter-status').value     !== '' ||
+    document.getElementById('filter-stock').value      !== '';
+  document.getElementById('clear-filters-btn').style.display = active ? 'flex' : 'none';
+}
+
+function applyFilters() {
+  const search   = document.getElementById('search-input').value.toLowerCase().trim();
+  const cat      = document.getElementById('filter-category').value;
+  const coll     = document.getElementById('filter-collection').value;
+  const status   = document.getElementById('filter-status').value;
+  const stockF   = document.getElementById('filter-stock').value;
+  const sort     = document.getElementById('sort-select').value;
+
+  filteredProducts = allProducts.filter(p => {
+    if (!getShowOos() && p.totalStock === 0) return false;
+    if (search) {
+      const priceStr = p.price.toFixed(2);
+      const tagsStr  = (p.tags || []).join(' ').toLowerCase();
+      const matches  =
+        p.name.toLowerCase().includes(search) ||
+        p.sku.toLowerCase().includes(search)  ||
+        p.category.toLowerCase().includes(search) ||
+        p.collection.toLowerCase().includes(search) ||
+        p.description.toLowerCase().includes(search) ||
+        priceStr.includes(search)             ||
+        tagsStr.includes(search);
+      if (!matches) return false;
+    }
+    if (cat    && p.category   !== cat)    return false;
+    if (coll   && p.collection !== coll)   return false;
+    if (status && p.status     !== status) return false;
+    const t = getLowStockThreshold();
+    if (stockF === 'low' && !(p.totalStock > 0 && p.totalStock <= t)) return false;
+    if (stockF === 'out' && p.totalStock !== 0)  return false;
+    if (stockF === 'in'  && p.totalStock <= t)   return false;
+    return true;
+  });
+
+  if (sort === 'Name A-Z')        filteredProducts.sort((a,b) => a.name.localeCompare(b.name));
+  else if (sort === 'Price High-Low') filteredProducts.sort((a,b) => b.price - a.price);
+  else if (sort === 'Stock Low-High') filteredProducts.sort((a,b) => a.totalStock - b.totalStock);
+
+  currentPage = 1;
+  renderGrid();
+  renderPagination();
+  updateSelectAllState();
+}
+
+function renderGrid() {
+  const grid  = document.getElementById('product-grid');
+  const start = (currentPage - 1) * getPageSize();
+  const page  = filteredProducts.slice(start, start + getPageSize());
+
+  if (page.length === 0) {
+    grid.innerHTML = '<div class="no-results">No products found. Try adjusting your filters.</div>';
+    return;
+  }
+
+  grid.innerHTML = page.map(p => {
+    const sc = stockClass(p.totalStock);
+    const sl = stockLabel(p.totalStock);
+    const isLow = p.totalStock > 0 && p.totalStock <= getLowStockThreshold();
+    const isOut = p.totalStock === 0;
+    const isSelected = selectedIds.has(p.id);
+
+    return `
+    <div class="product-card card-enter ${isSelected ? 'selected' : ''}" id="card-${p.id}">
+      <div class="product-card-image">
+        <img src="${p.image}" alt="${p.name}"
+             onerror="this.parentElement.innerHTML='<div class=\\'no-img\\'>◻</div>'" />
+        <div class="img-overlay" onclick="event.stopPropagation(); openLightbox('${p.id}')">
+          <div class="img-overlay-icon">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+          </div>
+        </div>
+        <input type="checkbox" class="product-card-checkbox"
+               ${isSelected ? 'checked' : ''}
+               onchange="toggleSelect('${p.id}', this.checked)"
+               onclick="event.stopPropagation()" />
+        <div class="product-card-badges">
+          <span class="badge badge-${p.status === 'Active' ? 'active' : 'draft'}">${p.status}</span>
+          ${isLow ? '<span class="badge badge-low">LOW</span>' : ''}
+          ${isOut ? '<span class="badge badge-error">OUT</span>' : ''}
+        </div>
+      </div>
+      <div class="product-card-info">
+        <div class="product-card-sku">${p.sku}</div>
+        <div class="product-card-name">${p.name}</div>
+        <div class="product-card-category">${p.category} • ${p.collection}</div>
+        <div class="product-card-footer">
+          <span class="product-price">${formatPrice(p.price)}</span>
+          <span class="product-stock ${sc}">${sl}</span>
+        </div>
+        <div class="product-card-actions">
+          <button class="btn btn-secondary" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="btn btn-ghost" onclick="viewProduct('${p.id}')" title="View">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Double rAF: first frame lets browser paint cards in their hidden (.card-enter) state,
+  // second frame triggers the transition — eliminates flicker completely
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      grid.querySelectorAll('.card-enter').forEach((card, i) => {
+        card.style.transitionDelay = `${i * 0.03}s`;
+        card.classList.remove('card-enter');
+      });
+    });
+  });
+}
+
+function renderPagination() {
+  const total = Math.ceil(filteredProducts.length / getPageSize());
+  const pg = document.getElementById('pagination');
+  if (total <= 1) { pg.innerHTML = ''; return; }
+
+  let html = `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹ Previous</button>`;
+  for (let i = 1; i <= total; i++) {
+    if (i === 1 || i === total || Math.abs(i - currentPage) <= 1) {
+      html += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    } else if (Math.abs(i - currentPage) === 2) {
+      html += `<span class="page-btn" style="border:none;cursor:default">…</span>`;
+    }
+  }
+  html += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===total?'disabled':''}>Next ›</button>`;
+  pg.innerHTML = html;
+}
+
+function goPage(p) {
+  const total = Math.ceil(filteredProducts.length / getPageSize());
+  if (p < 1 || p > total) return;
+  currentPage = p;
+  renderGrid();
+  renderPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function editProduct(id) { window.location = `edit-product.html?id=${id}`; }
+function viewProduct(id) { openLightbox(id); }
+
+// =============================================
+//  CHECKBOX SELECTION
+// =============================================
+function toggleSelect(id, checked) {
+  if (checked) {
+    selectedIds.add(id);
+  } else {
+    selectedIds.delete(id);
+  }
+  // Update card visual
+  const card = document.getElementById('card-' + id);
+  if (card) card.classList.toggle('selected', checked);
+
+  updateSelectionUI();
+}
+
+function toggleSelectAll(checked) {
+  const start = (currentPage - 1) * getPageSize();
+  const page  = filteredProducts.slice(start, start + getPageSize());
+
+  page.forEach(p => {
+    if (checked) selectedIds.add(p.id);
+    else selectedIds.delete(p.id);
+    // Update DOM directly — no full re-render needed, avoids flicker
+    const card = document.getElementById('card-' + p.id);
+    if (card) {
+      card.classList.toggle('selected', checked);
+      const cb = card.querySelector('.product-card-checkbox');
+      if (cb) cb.checked = checked;
+    }
+  });
+  updateSelectionUI();
+}
+
+function clearSelection() {
+  selectedIds.forEach(id => {
+    const card = document.getElementById('card-' + id);
+    if (card) {
+      card.classList.remove('selected');
+      const cb = card.querySelector('.product-card-checkbox');
+      if (cb) cb.checked = false;
+    }
+  });
+  selectedIds.clear();
+  updateSelectionUI();
+}
+
+function updateSelectAllState() {
+  const cb = document.getElementById('select-all-cb');
+  if (!cb) return;
+  const start = (currentPage - 1) * getPageSize();
+  const page  = filteredProducts.slice(start, start + getPageSize());
+  const allChecked = page.length > 0 && page.every(p => selectedIds.has(p.id));
+  const someChecked = page.some(p => selectedIds.has(p.id));
+  cb.checked = allChecked;
+  cb.indeterminate = !allChecked && someChecked;
+}
+
+function updateSelectionUI() {
+  const count = selectedIds.size;
+  const bar   = document.getElementById('selection-bar');
+  const selCount = document.getElementById('sel-count');
+
+  selCount.textContent = count;
+  bar.classList.toggle('visible', count > 0);
+
+  updateSelectAllState();
+}
+
+// =============================================
+//  SAVED VIEWS
+// =============================================
+
+// =============================================
+//  EXPORT CSV
+// =============================================
+function exportCSV() {
+  // If something selected → export those; otherwise export all filtered
+  const toExport = selectedIds.size > 0
+    ? allProducts.filter(p => selectedIds.has(p.id))
+    : filteredProducts;
+
+  if (!toExport.length) {
+    showToast('No products to export.', 'error');
+    return;
+  }
+
+  const headers = ['ID','Name','SKU','Category','Collection','Price','Compare Price','Cost','Status','Stock','Tags'];
+  const rows = toExport.map(p => [
+    p.id,
+    `"${(p.name || '').replace(/"/g, '""')}"`,
+    p.sku,
+    p.category,
+    p.collection,
+    formatPrice(p.price),
+    formatPrice(p.comparePrice),
+    formatPrice(p.costPerItem),
+    p.status,
+    p.totalStock,
+    `"${(p.tags || []).join(', ')}"`,
+  ]);
+
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `noirwear-products-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const label = selectedIds.size > 0 ? `${selectedIds.size} selected` : `${toExport.length} filtered`;
+  logActivity('export', 'Products Exported', `${toExport.length} product(s) exported as CSV`);
+  showToast(`Exported ${label} product(s) as CSV.`, 'success');
+}
+
+// =============================================
+//  BULK TAG
+// =============================================
+function openBulkTagModal() {
+  if (selectedIds.size === 0) {
+    showToast('Select at least one product first.', 'error');
+    return;
+  }
+
+  // Pre-load existing tags from selected products (union, sorted)
+  const selectedProducts = allProducts.filter(p => selectedIds.has(p.id));
+  const existingTags = [...new Set(selectedProducts.flatMap(p => p.tags || []))].sort();
+
+  pendingBulkTags = [...existingTags];
+  renderBulkTagChips();
+  document.getElementById('btm-tag-input').value = '';
+  document.getElementById('btm-sub').textContent =
+    `${selectedIds.size} product(s) selected. Add tags or hit × to remove.`;
+  document.getElementById('bulk-tag-modal').classList.add('open');
+  setTimeout(() => document.getElementById('btm-tag-input').focus(), 200);
+}
+
+function closeBulkTagModal() {
+  document.getElementById('bulk-tag-modal').classList.remove('open');
+}
+
+function addBulkTag() {
+  const input = document.getElementById('btm-tag-input');
+  const tag   = input.value.trim().toLowerCase();
+  if (!tag) return;
+  if (!pendingBulkTags.includes(tag)) {
+    pendingBulkTags.push(tag);
+    renderBulkTagChips();
+  }
+  input.value = '';
+  input.focus();
+}
+
+function removeBulkTagChip(tag) {
+  pendingBulkTags = pendingBulkTags.filter(t => t !== tag);
+  renderBulkTagChips();
+}
+
+function renderBulkTagChips() {
+  const preview = document.getElementById('btm-tags-preview');
+  if (!pendingBulkTags.length) {
+    preview.innerHTML = '<span style="font-size:12px;color:var(--grey-400);align-self:center;">No tags — type one above and click Add</span>';
+    return;
+  }
+  preview.innerHTML = pendingBulkTags.map(t =>
+    `<span class="btm-tag-chip">
+       ${t}
+       <span class="remove-chip" onclick="removeBulkTagChip('${t}')">×</span>
+     </span>`
+  ).join('');
+}
+
+function applyBulkTags() {
+  // pendingBulkTags IS the final desired tag list — just set it directly
+  let changed = 0;
+  allProducts = allProducts.map(p => {
+    if (!selectedIds.has(p.id)) return p;
+    changed++;
+    return { ...p, tags: [...pendingBulkTags] };
+  });
+
+  saveXMLString(productsToXML(allProducts));
+  closeBulkTagModal();
+  applyFilters();
+
+  const summary = pendingBulkTags.length
+    ? `Tags [${pendingBulkTags.join(', ')}] set on ${changed} product(s)`
+    : `All tags cleared from ${changed} product(s)`;
+  logActivity('bulk_tag', 'Bulk Tags Updated', summary);
+  showToast(`Tags updated on ${changed} product(s).`, 'success');
+}
+
+// =============================================
+//  ARCHIVE SELECTED
+// =============================================
+function openArchiveModal() {
+  if (selectedIds.size === 0) {
+    showToast('Select at least one product first.', 'error');
+    return;
+  }
+  document.getElementById('archive-count').textContent = selectedIds.size;
+  document.getElementById('archive-modal').classList.add('open');
+}
+
+function closeArchiveModal() {
+  document.getElementById('archive-modal').classList.remove('open');
+}
+
+function confirmArchive() {
+  let count = 0;
+  allProducts = allProducts.map(p => {
+    if (!selectedIds.has(p.id)) return p;
+    count++;
+    return { ...p, status: 'Draft' };
+  });
+
+  saveXMLString(productsToXML(allProducts));
+  selectedIds.clear();
+  closeArchiveModal();
+  applyFilters();
+  logActivity('archive', 'Products Archived', `${count} product(s) set to Draft status`);
+  showToast(`${count} product(s) archived (set to Draft).`, 'success');
+}
+
+// =============================================
+//  FILTER EVENT LISTENERS
+// =============================================
+['search-input','filter-category','filter-collection','filter-status','filter-stock','sort-select'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input',  () => { applyFilters(); updateClearBtn(); });
+    el.addEventListener('change', () => { applyFilters(); updateClearBtn(); });
+  }
+});
+
+// Enter key in bulk tag input
+document.getElementById('btm-tag-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); addBulkTag(); }
+});
+
+// =============================================
+//  DELETE MODAL
+// =============================================
+document.getElementById('modal-cancel').onclick = () => {
+  document.getElementById('delete-modal').classList.remove('open');
+};
+document.getElementById('modal-confirm').onclick = () => {
+  if (!pendingDeleteId) return;
+  allProducts = allProducts.filter(p => p.id !== pendingDeleteId);
+  saveXMLString(productsToXML(allProducts));
+  pendingDeleteId = null;
+  document.getElementById('delete-modal').classList.remove('open');
+  applyFilters();
+  showToast('Product deleted successfully.', 'success');
+};
+
+// =============================================
+//  LIGHTBOX
+// =============================================
+let lbImages = [];
+let lbIndex  = 0;
+let lbName   = '';
+const SLOT_LABELS = { main:'Main / Front', front:'Main / Front', side:'Side', back:'Back', detail:'Detail' };
+
+function openLightbox(productId) {
+  const p = allProducts.find(x => x.id === productId);
+  if (!p) return;
+  lbName   = p.name;
+  lbImages = (p.images && p.images.length > 0)
+    ? p.images
+    : (p.image ? [{ type:'main', src: p.image }] : []);
+  if (!lbImages.length) { showToast('No images for this product.', 'info'); return; }
+  lbIndex = 0;
+
+  // Set image src BEFORE opening so it's already loaded when lightbox appears — no blink
+  const img = document.getElementById('lightbox-img');
+  const cur = lbImages[0];
+  img.classList.remove('fade-out');
+  img.src = cur.src;
+  img.alt = SLOT_LABELS[cur.type] || cur.type;
+
+  renderLightboxMeta();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Renders only metadata + nav (no img src touch) — used on open
+function renderLightboxMeta() {
+  const cur = lbImages[lbIndex];
+  document.getElementById('lb-product-name').textContent = lbName;
+  document.getElementById('lb-pic-counter').textContent  = `${lbIndex + 1} of ${lbImages.length}`;
+  document.getElementById('lb-pic-type').textContent     = SLOT_LABELS[cur.type] || cur.type;
+  document.getElementById('lightbox-dots').innerHTML = lbImages.map((_, i) =>
+    `<div class="lightbox-dot ${i===lbIndex?'active':''}" onclick="lbGoto(${i})"></div>`
+  ).join('');
+  document.getElementById('lightbox-thumbs').innerHTML = lbImages.map((im, i) =>
+    `<div class="lightbox-thumb ${i===lbIndex?'active':''}" onclick="lbGoto(${i})">
+       <img src="${im.src}" alt="${SLOT_LABELS[im.type]||im.type}"
+            onerror="this.parentElement.style.background='#222';this.style.display='none'" />
+     </div>`
+  ).join('');
+  document.getElementById('lb-prev').disabled = lbIndex === 0;
+  document.getElementById('lb-next').disabled = lbIndex === lbImages.length - 1;
+}
+
+// Used when navigating between images — fade transition is fine here
+function renderLightbox() {
+  const img = document.getElementById('lightbox-img');
+  const cur = lbImages[lbIndex];
+  img.classList.add('fade-out');
+  setTimeout(() => {
+    img.src = cur.src;
+    img.alt = SLOT_LABELS[cur.type] || cur.type;
+    img.classList.remove('fade-out');
+  }, 180);
+  renderLightboxMeta();
+}
+
+function lbGoto(i) {
+  if (i < 0 || i >= lbImages.length) return;
+  lbIndex = i;
+  renderLightbox();
+}
+
+document.getElementById('lb-prev').onclick       = () => lbGoto(lbIndex - 1);
+document.getElementById('lb-next').onclick       = () => lbGoto(lbIndex + 1);
+document.getElementById('lightbox-close').onclick  = closeLightbox;
+document.getElementById('lightbox-backdrop').onclick = closeLightbox;
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') lbGoto(lbIndex + 1);
+  if (e.key === 'ArrowLeft')  lbGoto(lbIndex - 1);
+  if (e.key === 'Escape')     closeLightbox();
+});
+
+// =============================================
+//  BOOT
+// =============================================
+init();
+</script>
+
+<script>
+// =============================================
+//  LIGHTBOX IMAGE ZOOM LENS
+// =============================================
+(function () {
+  const ZOOM      = 2.8;
+  const W_SIZE_D  = 220;  // desktop zoom window size px
+  const W_SIZE_M  = 110;  // mobile pip size px
+
+  let active = false;
+  const wrap   = document.getElementById('lightbox').querySelector('.lightbox-img-wrap');
+  const lens   = document.getElementById('lb-zoom-lens');
+  const zWin   = document.getElementById('lb-zoom-window');
+  const zImg   = document.getElementById('lb-zoom-img');
+  const hint   = document.getElementById('lb-zoom-hint');
+
+  function isMobile() { return window.innerWidth <= 600; }
+  function wSize()    { return isMobile() ? W_SIZE_M : W_SIZE_D; }
+
+  // On mobile the zoom window is absolute inside .lightbox-img-wrap
+  // On desktop it is fixed to the right of the card
+  function positionZoomWindow() {
+    if (isMobile()) {
+      zWin.style.position = 'absolute';
+    } else {
+      zWin.style.position = 'fixed';
+    }
+  }
+
+  function showZoom() {
+    const src = document.getElementById('lightbox-img').src;
+    if (!src) return;
+    positionZoomWindow();
+    zImg.src = src;
+    if (!isMobile()) lens.style.display = 'block';
+    zWin.style.display = 'block';
+    if (hint) hint.style.opacity = '0';
+    active = true;
+  }
+
+  function hideZoom() {
+    lens.style.display = 'none';
+    zWin.style.display = 'none';
+    if (hint) hint.style.opacity = '1';
+    active = false;
+  }
+
+  function applyZoom(clientX, clientY) {
+    const rect  = wrap.getBoundingClientRect();
+    const img   = document.getElementById('lightbox-img');
+    const lensR = lens.offsetWidth / 2;
+    const WS    = wSize();
+
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+
+    const lx = Math.max(lensR, Math.min(rect.width  - lensR, mx));
+    const ly = Math.max(lensR, Math.min(rect.height - lensR, my));
+
+    if (!isMobile()) {
+      lens.style.left = (lx - lensR) + 'px';
+      lens.style.top  = (ly - lensR) + 'px';
+    }
+
+    const naturalW = img.naturalWidth  || img.offsetWidth;
+    const naturalH = img.naturalHeight || img.offsetHeight;
+    const wrapW    = rect.width;
+    const wrapH    = rect.height;
+    const scale    = Math.min(wrapW / naturalW, wrapH / naturalH);
+    const rendW    = naturalW * scale;
+    const rendH    = naturalH * scale;
+    const offX     = (wrapW - rendW) / 2;
+    const offY     = (wrapH - rendH) / 2;
+
+    const fx = (lx - offX) / rendW;
+    const fy = (ly - offY) / rendH;
+
+    const zW = rendW * ZOOM;
+    const zH = rendH * ZOOM;
+    const bgX = -(fx * zW - WS / 2);
+    const bgY = -(fy * zH - WS / 2);
+
+    zImg.style.width  = zW + 'px';
+    zImg.style.height = zH + 'px';
+    zImg.style.left   = bgX + 'px';
+    zImg.style.top    = bgY + 'px';
+  }
+
+  // ── Mouse (desktop) ──
+  wrap.addEventListener('mouseenter', showZoom);
+  wrap.addEventListener('mouseleave', hideZoom);
+  wrap.addEventListener('mousemove', function (e) {
+    if (!active) return;
+    applyZoom(e.clientX, e.clientY);
+  });
+
+  // ── Touch (mobile) ──
+  wrap.addEventListener('touchstart', function (e) {
+    // Only activate zoom on hold (not swipe-to-navigate)
+    showZoom();
+    const t = e.touches[0];
+    applyZoom(t.clientX, t.clientY);
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', function (e) {
+    if (!active) return;
+    e.preventDefault(); // stop page scroll while zooming
+    const t = e.touches[0];
+    applyZoom(t.clientX, t.clientY);
+  }, { passive: false });
+
+  wrap.addEventListener('touchend', hideZoom);
+  wrap.addEventListener('touchcancel', hideZoom);
+
+  // Reset zoom img src when lightbox image changes
+  const observer = new MutationObserver(() => {
+    if (active) {
+      zImg.src = document.getElementById('lightbox-img').src;
+    }
+  });
+  observer.observe(document.getElementById('lightbox-img'), { attributes: true, attributeFilter: ['src'] });
+})();
+
+</script>
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

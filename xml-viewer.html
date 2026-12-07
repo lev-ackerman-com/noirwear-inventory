@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — XML Viewer</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  <style>
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+    .viewer-header-left { display: flex; align-items: center; gap: 12px; }
+    .viewer-header-left h1 { font-size: 35px; font-weight: 700; letter-spacing: -0.02em; }
+    .viewer-file-badge {
+      font-size: 12px;
+      font-family: monospace;
+      background: var(--grey-100);
+      border: 1px solid var(--grey-200);
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--grey-600);
+    }
+    .viewer-header-actions { display: flex; gap: 8px; }
+
+    .viewer-body {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .xml-structure-panel {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .xml-structure-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--grey-100);
+      font-size: 13.5px; font-weight: 600;
+    }
+    .xml-structure-body { padding: 16px; }
+    .xml-tree-item {
+      display: flex; align-items: center; gap: 6px;
+      padding: 4px 0;
+      font-size: 13px;
+      font-family: monospace;
+      color: var(--grey-600);
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+    .xml-tree-item:hover { color: var(--black); }
+    .xml-tree-item.root { color: var(--black); font-weight: 600; }
+    .xml-tree-item.child { padding-left: 20px; }
+    .xml-tree-item.grandchild { padding-left: 40px; }
+    .xml-tree-count {
+      font-size: 11px;
+      background: var(--grey-100);
+      padding: 1px 6px;
+      border-radius: 10px;
+      color: var(--grey-500);
+      font-family: sans-serif;
+    }
+    .tree-icon { font-size: 10px; color: var(--grey-400); }
+
+    .xml-content-panel {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .xml-content-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--grey-200);
+    }
+    .xml-content-tabs { display: flex; }
+    .xml-content-controls { display: flex; gap: 8px; }
+    .expand-btn {
+      font-size: 12.5px;
+      padding: 5px 10px;
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-sm);
+      background: var(--white);
+      color: var(--grey-600);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .expand-btn:hover { border-color: var(--black); color: var(--black); }
+    .xml-content-body { padding: 20px; }
+
+    /* Tab panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Data Table */
+    .data-table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .data-table-title { font-size: 14px; font-weight: 600; }
+    .data-table-count { font-size: 12px; color: var(--grey-400); }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--grey-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--grey-200);
+      background: var(--grey-100);
+    }
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--grey-100);
+      color: var(--black);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--grey-100); }
+    .data-table td:first-child { font-family: monospace; font-size: 12px; color: var(--grey-500); }
+
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--grey-100);
+      font-size: 13px;
+      color: var(--grey-400);
+    }
+    .table-pagination-btns { display: flex; gap: 6px; }
+
+    /* Validation summary cards */
+    .val-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .val-card {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .val-card.valid { background: #f0fdf4; }
+    .val-card.warning { background: #fefce8; }
+    .val-card.error { background: #fff1f2; }
+    .val-card-icon {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .val-card.valid .val-card-icon { background: var(--accent-green); color: white; }
+    .val-card.warning .val-card-icon { background: var(--accent-yellow); color: white; }
+    .val-card.error .val-card-icon { background: var(--accent-red); color: white; }
+    .val-card-num { font-size: 28px; font-weight: 700; margin-top: 8px; }
+    .val-card.valid .val-card-num { color: var(--accent-green); }
+    .val-card.warning .val-card-num { color: var(--accent-yellow); }
+    .val-card.error .val-card-num { color: var(--accent-red); }
+    .val-card-label { font-size: 12px; color: var(--grey-500); }
+    .val-card-pct { font-size: 12px; font-weight: 600; color: var(--grey-400); }
+  </style>
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link active">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link active">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper">
+  <div class="page-content">
+
+    <!-- Header -->
+    <div class="viewer-header fade-up">
+      <div class="viewer-header-left">
+        <h1>XML Viewer</h1>
+        <span class="viewer-file-badge" id="viewer-filename">products_feed_001.xml</span>
+      </div>
+      <div class="viewer-header-actions">
+        <select class="filter-select" id="viewer-file-select" onchange="loadFile(this.value)">
+          <option value="products">products_feed_001.xml</option>
+          <option value="inventory">inventory_sync.xml</option>
+        </select>
+        <button class="btn btn-secondary" onclick="downloadXML()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download XML
+        </button>
+        <button class="btn btn-primary" onclick="reloadFile()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          Reload File
+        </button>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div class="viewer-body">
+
+      <!-- XML Structure -->
+      <div class="xml-structure-panel fade-up delay-1">
+        <div class="xml-structure-header">XML Structure</div>
+        <div class="xml-structure-body" id="xml-tree">
+          <div class="xml-tree-item root">
+            <span class="tree-icon">▾</span> products
+            <span class="xml-tree-count" id="tree-count">0</span>
+          </div>
+          <div class="xml-tree-item child">
+            <span class="tree-icon">▾</span> product
+            <span class="xml-tree-count">0</span>
+          </div>
+          <div class="xml-tree-item grandchild">id</div>
+          <div class="xml-tree-item grandchild">name</div>
+          <div class="xml-tree-item grandchild">sku</div>
+          <div class="xml-tree-item grandchild">category</div>
+          <div class="xml-tree-item grandchild">
+            <span class="tree-icon">▾</span> pricing
+          </div>
+          <div class="xml-tree-item great-grandchild">price</div>
+          <div class="xml-tree-item great-grandchild">compare_price</div>
+          <div class="xml-tree-item great-grandchild">cost_per_item</div>
+          <div class="xml-tree-item grandchild">description</div>
+          <div class="xml-tree-item grandchild">status</div>
+          <div class="xml-tree-item grandchild">tags</div>
+          <div class="xml-tree-item grandchild">images</div>
+          <div class="xml-tree-item grandchild">
+            <span class="tree-icon">▾</span> variants
+          </div>
+          <div class="xml-tree-item great-grandchild">sizes</div>
+          <div class="xml-tree-item great-grandchild">colors</div>
+          <div class="xml-tree-item grandchild">seo</div>
+          <div class="xml-tree-item grandchild">
+            <span class="tree-icon">▾</span> date
+          </div>
+          <div class="xml-tree-item great-grandchild">created_date</div>
+          <div class="xml-tree-item great-grandchild">updated_date</div>
+        </div>
+      </div>
+
+      <!-- XML Content -->
+      <div class="xml-content-panel fade-up delay-2">
+        <div class="xml-content-header">
+          <div class="xml-content-tabs tabs">
+            <div class="tab-btn active" onclick="switchTab('formatted')">Formatted View</div>
+            <div class="tab-btn" onclick="switchTab('raw')">Raw XML</div>
+            <div class="tab-btn" onclick="switchTab('table')">Data Table</div>
+            <div class="tab-btn" onclick="switchTab('validation')">Validation</div>
+          </div>
+          <div class="xml-content-controls">
+            <button class="expand-btn" onclick="expandAll()">Expand All</button>
+            <button class="expand-btn" onclick="collapseAll()">Collapse All</button>
+          </div>
+        </div>
+        <div class="xml-content-body">
+
+          <!-- Formatted View -->
+          <div class="tab-panel active" id="tab-formatted">
+            <div class="xml-code" id="xml-formatted" style="max-height:520px;"></div>
+          </div>
+
+          <!-- Raw XML -->
+          <div class="tab-panel" id="tab-raw">
+            <div class="xml-code" id="xml-raw" style="max-height:520px; white-space:pre; font-size:12px;"></div>
+          </div>
+
+          <!-- Data Table -->
+          <div class="tab-panel" id="tab-table">
+            <div class="data-table-header">
+              <span class="data-table-title">Product Data Table</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="data-table-count" id="table-count">0 products found</span>
+                <button class="btn btn-secondary btn-sm" onclick="exportCSV()">Export to CSV</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Sizes</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="data-table-body"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination">
+              <span id="table-showing">Showing 0-0 of 0 products</span>
+              <div class="table-pagination-btns">
+                <button class="page-btn" id="tbl-prev" onclick="tablePage(-1)">Previous</button>
+                <button class="page-btn active" id="tbl-next" onclick="tablePage(1)">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Validation -->
+          <div class="tab-panel" id="tab-validation">
+            <div class="data-table-header">
+              <span class="data-table-title">Validation Results</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Product ID</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Sizes</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="val-table-body"></tbody>
+              </table>
+            </div>
+            <div class="val-cards" id="val-cards">
+              <!-- filled by JS -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="js/utils.js"></script>
+<script>
+let products = [];
+let tablePage_ = 1;
+const TABLE_SIZE = 5;
+
+async function init() {
+  const xml = await getOrLoadXML();
+  if (!xml) {
+    document.getElementById('xml-formatted').innerHTML = '<span style="color:var(--grey-400)">No XML data found.</span>';
+    return;
+  }
+  products = xmlToProducts(xml);
+
+  // Tree count
+  document.getElementById('tree-count').textContent = products.length;
+  document.querySelector('.xml-tree-item.child .xml-tree-count').textContent = products.length;
+
+  // Formatted view
+  document.getElementById('xml-formatted').innerHTML = highlightXML(xml);
+  // Raw XML
+  document.getElementById('xml-raw').textContent = xml;
+
+  renderTable();
+  renderValidation();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['formatted','raw','table','validation'][i] === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function expandAll() {
+  document.getElementById('xml-formatted').style.maxHeight = 'none';
+  showToast('All nodes expanded.', 'info');
+}
+function collapseAll() {
+  document.getElementById('xml-formatted').style.maxHeight = '520px';
+  showToast('Collapsed to default view.', 'info');
+}
+
+// Table
+function renderTable() {
+  const start = (tablePage_ - 1) * TABLE_SIZE;
+  const page = products.slice(start, start + TABLE_SIZE);
+  const tbody = document.getElementById('data-table-body');
+
+  document.getElementById('table-count').textContent = `${products.length} products found`;
+  document.getElementById('table-showing').textContent =
+    `Showing ${start + 1}-${Math.min(start + TABLE_SIZE, products.length)} of ${products.length} products`;
+
+  tbody.innerHTML = page.map(p => {
+    const sizes = [...new Set(p.variants.map(v => v.size))].join(', ');
+    const statusCls = p.status === 'Active' ? 'badge-active' : 'badge-draft';
+    return `
+      <tr>
+        <td>${p.id}</td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category}</td>
+        <td>${formatPrice(p.price)}</td>
+        <td>${p.totalStock}</td>
+        <td>${sizes || '—'}</td>
+        <td><span class="badge ${statusCls}">${p.status}</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('tbl-prev').disabled = tablePage_ === 1;
+  document.getElementById('tbl-next').disabled = start + TABLE_SIZE >= products.length;
+}
+
+function tablePage(dir) {
+  const maxPage = Math.ceil(products.length / TABLE_SIZE);
+  tablePage_ = Math.max(1, Math.min(maxPage, tablePage_ + dir));
+  renderTable();
+}
+
+// Validation
+function renderValidation() {
+  const valid = products.filter(p => p.name && p.price > 0 && p.category && p.totalStock >= 0);
+  const warnings = products.filter(p => !p.description || !p.seo?.metaTitle);
+  const errors = products.filter(p => !p.name || !p.price);
+
+  const tbody = document.getElementById('val-table-body');
+  tbody.innerHTML = products.map(p => {
+    const sizes = [...new Set(p.variants.map(v => v.size))].join(', ');
+    const hasError = !p.name || !p.price;
+    const hasWarning = !p.description;
+    const statusCls = hasError ? 'badge-error' : hasWarning ? 'badge-warning' : 'badge-valid';
+    const statusText = hasError ? 'Error' : hasWarning ? 'Warning' : 'Valid';
+    const badgeStyles = hasError
+      ? 'background:#fff1f2;color:var(--accent-red);border:1px solid #fecaca;'
+      : hasWarning
+      ? 'background:#fefce8;color:#a16207;border:1px solid #fef08a;'
+      : 'background:#f0fdf4;color:var(--accent-green);border:1px solid #bbf7d0;';
+    return `
+      <tr>
+        <td>${p.id}</td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.category}</td>
+        <td>${formatPrice(p.price)}</td>
+        <td>${p.totalStock}</td>
+        <td>${sizes || '—'}</td>
+        <td><span style="font-size:12px;font-weight:500;padding:2px 8px;border-radius:10px;${badgeStyles}">${statusText}</span></td>
+      </tr>
+    `;
+  }).join('');
+
+  const validCount = valid.length;
+  const warnCount = warnings.length;
+  const errCount = errors.length;
+  const total = products.length;
+
+  document.getElementById('val-cards').innerHTML = `
+    <div class="val-card valid val-result">
+      <div>
+        <div class="val-card-num">${validCount}</div>
+        <div class="val-card-label">Valid Products</div>
+      </div>
+      <div>
+        <div class="val-card-icon">✓</div>
+        <div class="val-card-pct">${total > 0 ? ((validCount/total)*100).toFixed(1) : 0}%</div>
+      </div>
+    </div>
+    <div class="val-card warning val-result" style="transition-delay:0.1s">
+      <div>
+        <div class="val-card-num">${warnCount}</div>
+        <div class="val-card-label">Warnings</div>
+      </div>
+      <div>
+        <div class="val-card-icon">⚠</div>
+        <div class="val-card-pct">${total > 0 ? ((warnCount/total)*100).toFixed(1) : 0}%</div>
+      </div>
+    </div>
+    <div class="val-card error val-result" style="transition-delay:0.2s">
+      <div>
+        <div class="val-card-num">${errCount}</div>
+        <div class="val-card-label">Errors</div>
+      </div>
+      <div>
+        <div class="val-card-icon">✗</div>
+        <div class="val-card-pct">${total > 0 ? ((errCount/total)*100).toFixed(1) : 0}%</div>
+      </div>
+    </div>
+  `;
+  // Animate val-result cards in
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#val-cards .val-result').forEach(el => {
+      el.offsetHeight; // force reflow
+      el.classList.add('visible');
+    });
+  });
+}
+
+function loadFile(val) {
+  const names = { products: 'products_feed_001.xml', inventory: 'inventory_sync.xml' };
+  document.getElementById('viewer-filename').textContent = names[val] || val;
+  showToast(`Loaded: ${names[val]}`, 'info');
+  init();
+}
+
+function reloadFile() {
+  showToast('File reloaded.', 'success');
+  init();
+}
+
+async function downloadXML() {
+  const xml = await getXMLString();
+  if (!xml) { showToast('No XML to download.', 'error'); return; }
+  const blob = new Blob([xml], { type: 'application/xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = document.getElementById('viewer-filename').textContent;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('XML downloaded!', 'success');
+}
+
+function exportCSV() {
+  const rows = [['Product ID','Name','Category','Price','Stock','Status']];
+products.forEach(p => rows.push([p.id, p.name, p.category, formatPrice(p.price), p.totalStock, p.status]));
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'noirwear_products.csv';
+  a.click();
+  showToast('Exported to CSV!', 'success');
+}
+
+init();
+</script>
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

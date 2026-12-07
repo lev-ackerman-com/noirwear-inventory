@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Add New Product</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link active">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper" style="padding-top:calc(56px + 24px); padding-bottom:80px;">
+  <!-- Page title -->
+  <div class="form-layout">
+    <div class="inline-page-header" style="grid-column: 1 / -1;">
+      <span class="form-page-back" onclick="window.location='inventory.html'">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back to Inventory
+      </span>
+      <div class="form-page-divider"></div>
+      <span class="form-page-title">Add New Product</span>
+    </div>
+
+    <!-- Main Column -->
+    <div class="form-main">
+
+      <!-- Product Basics -->
+      <div class="form-section">
+        <div class="form-section-title">Product Basics</div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Product Name*</label>
+          <input type="text" class="form-input" id="prod-name" placeholder="Enter product name..." />
+        </div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">SKU*</label>
+            <input type="text" class="form-input" id="prod-sku" placeholder="NW-XXX-000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="prod-status">
+              <option>Draft</option>
+              <option>Active</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="prod-desc" placeholder="Enter product description..."></textarea>
+        </div>
+      </div>
+
+      <!-- Categorization -->
+      <div class="form-section">
+        <div class="form-section-title">Categorization</div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">Category*</label>
+            <select class="form-select" id="prod-category">
+              <option value="">Select category...</option>
+              <option>Hoodies</option>
+              <option>T-Shirts</option>
+              <option>Jackets</option>
+              <option>Pants</option>
+              <option>Accessories</option>
+              <option>Sweatshirts</option>
+              <option>Footwear</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Collection</label>
+            <select class="form-select" id="prod-collection">
+              <option value="">Select collection...</option>
+              <option>Winter 2026</option>
+              <option>Essentials</option>
+              <option>Limited Edition</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags</label>
+          <div class="tags-container" id="tags-container">
+            <input type="text" class="tag-input-field" id="tag-input" placeholder="Add tags..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="form-section">
+        <div class="form-section-title">Pricing</div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Price*</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-price">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-price" placeholder="0.00" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Compare Price</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-compare">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-compare" placeholder="0.00" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cost per Item</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-cost">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-cost" placeholder="0.00" step="0.01" min="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Variants -->
+      <div class="form-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div class="form-section-title" style="margin-bottom:0;">Product Variants</div>
+          <button class="btn btn-secondary btn-sm" id="add-variant-btn">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Variant
+          </button>
+        </div>
+        <div id="variants-container">
+          <!-- Variants added by JS -->
+        </div>
+      </div>
+
+      <!-- SEO -->
+      <div class="form-section">
+        <div class="form-section-title">SEO (Optional)</div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Meta Title</label>
+          <input type="text" class="form-input" id="seo-title" placeholder="SEO title..." />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Meta Description</label>
+          <textarea class="form-textarea" id="seo-desc" placeholder="SEO description..." style="min-height:80px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Handle</label>
+          <div class="form-input-prefix">
+            <span class="input-prefix-text" style="font-size:12px;white-space:nowrap;">noirwear.com/products/</span>
+            <input type="text" class="form-input input-with-prefix" id="seo-url" placeholder="product-url" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Product Media -->
+      <div class="form-section">
+        <div class="form-section-title">Product Media</div>
+        <p style="font-size:12px;color:var(--grey-500);margin-bottom:14px;">Upload up to 4 photos. Click each slot to assign.</p>
+        <div id="image-slots" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+        <input type="file" id="file-input" accept="image/*" style="display:none;" />
+      </div>
+
+      <!-- Inventory Summary -->
+      <div class="form-section">
+        <div class="form-section-title">Inventory Summary</div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Total Variants:</span>
+          <span class="inv-summary-value" id="sum-variants">0</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Total Stock:</span>
+          <span class="inv-summary-value" id="sum-stock">0</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">SKU Generated:</span>
+          <span class="inv-summary-value" id="sum-sku" style="color:var(--accent-green);">—</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Status:</span>
+          <span class="inv-summary-value" id="sum-status">Draft</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Unsaved Bar -->
+<div class="unsaved-bar">
+  <span class="unsaved-text" id="unsaved-text">Unsaved changes • Last saved: Never</span>
+  <div class="unsaved-actions">
+    <button class="btn btn-ghost" onclick="window.location='inventory.html'">Cancel</button>
+    <button class="btn btn-secondary" id="unsaved-draft">Save Draft</button>
+    <button class="btn btn-primary" id="unsaved-publish">Publish Product</button>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="js/utils.js"></script>
+<script>
+let variants = [];
+let tags = [];
+
+// Tags
+const tagInput = document.getElementById('tag-input');
+const tagsContainer = document.getElementById('tags-container');
+
+function renderTags() {
+  const chips = tags.map((t, i) =>
+    `<span class="tag-chip">${t}<span class="tag-remove" data-i="${i}">×</span></span>`
+  ).join('');
+  tagsContainer.innerHTML = chips;
+  tagsContainer.appendChild(tagInput);
+}
+
+tagInput.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ',') && tagInput.value.trim()) {
+    e.preventDefault();
+    tags.push(tagInput.value.trim().replace(/,/g,''));
+    tagInput.value = '';
+    renderTags();
+  }
+  if (e.key === 'Backspace' && !tagInput.value && tags.length) {
+    tags.pop();
+    renderTags();
+  }
+});
+
+tagsContainer.addEventListener('click', e => {
+  if (e.target.classList.contains('tag-remove')) {
+    tags.splice(parseInt(e.target.dataset.i), 1);
+    renderTags();
+  }
+  tagInput.focus();
+});
+
+// Variants
+function renderVariants() {
+  const c = document.getElementById('variants-container');
+  if (variants.length === 0) {
+    c.innerHTML = '<p style="color:var(--grey-400);font-size:13px;text-align:center;padding:12px 0;">No variants added. Click "+ Add Variant" to begin.</p>';
+  } else {
+    c.innerHTML = variants.map((v, i) => `
+      <div class="variant-row">
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Size</label>' : ''}
+          <select class="form-select" onchange="variants[${i}].size=this.value;updateSummary()">
+            ${['XS','S','M','L','XL','XXL','OS','28','30','32','34','36','38','39','40','41','42','43'].map(s =>
+              `<option ${v.size===s?'selected':''}>${s}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Color</label>' : ''}
+          <select class="form-select" onchange="variants[${i}].color=this.value;updateSummary()">
+            ${['Black','White','Navy','Grey','Cream','Brown','Green','Red'].map(col =>
+              `<option ${v.color===col?'selected':''}>${col}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Stock</label>' : ''}
+          <input type="number" class="form-input" value="${v.stock}" min="0" onchange="variants[${i}].stock=parseInt(this.value)||0;updateSummary()" />
+        </div>
+        <div style="${i===0?'margin-top:22px;':''}">
+          <button class="variant-delete-btn" onclick="deleteVariant(${i})">&times;</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  updateSummary();
+}
+
+function deleteVariant(i) {
+  variants.splice(i, 1);
+  renderVariants();
+}
+
+document.getElementById('add-variant-btn').onclick = () => {
+  variants.push({ size: 'M', color: 'Black', stock: 0 });
+  renderVariants();
+};
+
+function updateSummary() {
+  document.getElementById('sum-variants').textContent = variants.length;
+  document.getElementById('sum-stock').textContent = variants.reduce((s, v) => s + (v.stock || 0), 0);
+  const sku = document.getElementById('prod-sku').value;
+  const skuEl = document.getElementById('sum-sku');
+  skuEl.textContent = sku ? 'Yes' : '—';
+  skuEl.style.color = sku ? 'var(--accent-green)' : 'var(--grey-400)';
+  document.getElementById('sum-status').textContent = document.getElementById('prod-status').value;
+}
+
+document.getElementById('prod-sku').addEventListener('input', updateSummary);
+document.getElementById('prod-status').addEventListener('change', updateSummary);
+
+// ── 4-Slot Image Manager ──────────────────────────────────────────────
+const IMAGE_SLOTS = [
+  { type: 'main',   label: 'Main / Front' },
+  { type: 'side',   label: 'Side' },
+  { type: 'back',   label: 'Back' },
+  { type: 'detail', label: 'Detail' },
+];
+let uploadedImages = [null, null, null, null];
+let activeSlot = 0;
+
+function renderImageSlots() {
+  const container = document.getElementById('image-slots');
+  container.innerHTML = IMAGE_SLOTS.map((slot, i) => {
+    const img = uploadedImages[i];
+    return `
+      <div class="media-slot" onclick="openSlot(${i})" title="Click to upload ${slot.label}" style="
+        position:relative;cursor:pointer;border:2px dashed var(--grey-200);border-radius:10px;
+        aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        overflow:hidden;background:var(--grey-50);transition:border-color .2s;
+        ${img ? 'border-style:solid;border-color:var(--grey-300);' : ''}
+      " onmouseover="this.style.borderColor='var(--black)'" onmouseout="this.style.borderColor='${img ? 'var(--grey-300)' : 'var(--grey-200)'}'">
+        ${img ? `
+          <img src="${img.url}" alt="${slot.label}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45);opacity:0;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;"
+               class="slot-overlay"
+               onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">
+            <span style="color:#fff;font-size:11px;font-weight:600;">Change</span>
+            <span onclick="event.stopPropagation();removeSlot(${i})" style="color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;" title="Remove">×</span>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);padding:4px 6px;font-size:10px;color:#fff;font-weight:600;letter-spacing:.04em;">
+            ${i === 0 ? '★ ' : ''}${slot.label.toUpperCase()}
+          </div>
+        ` : `
+          <svg width="22" height="22" fill="none" stroke="var(--grey-400)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span style="font-size:10px;color:var(--grey-400);font-weight:600;text-align:center;line-height:1.3;">${slot.label.toUpperCase()}</span>
+        `}
+      </div>
+    `;
+  }).join('');
+}
+
+function openSlot(i) {
+  activeSlot = i;
+  document.getElementById('file-input').click();
+}
+
+function removeSlot(i) {
+  uploadedImages[i] = null;
+  renderImageSlots();
+}
+
+function bindFileInput() {
+  const fi = document.getElementById('file-input');
+  fi.onchange = () => {
+    const file = fi.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const slot = activeSlot; // capture before async
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedImages[slot] = { url: e.target.result, src: e.target.result, name: file.name, type: IMAGE_SLOTS[slot].type };
+      renderImageSlots();
+    };
+    reader.readAsDataURL(file);
+    // Reset via clone so browser always fires change on next pick
+    const fresh = fi.cloneNode(false);
+    fi.parentNode.replaceChild(fresh, fi);
+    bindFileInput(); // re-bind on the new element
+  };
+}
+bindFileInput();
+
+renderImageSlots();
+
+// Save
+function collectProduct(status) {
+  const name = document.getElementById('prod-name').value.trim();
+  if (!name) { showToast('Product name is required.', 'error'); return null; }
+  const skuPrefix = getSkuPrefix();
+  const randomLetters = Array.from({length: 3}, () => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(Math.random() * 26)]).join('');
+  const randomNumbers = Array.from({length: 3}, () => Math.floor(Math.random() * 10)).join('');
+  const sku = document.getElementById('prod-sku').value.trim() || (skuPrefix + randomLetters + "-" + randomNumbers);
+  return {
+    id: sku,
+    name,
+    sku,
+    category: document.getElementById('prod-category').value || 'Uncategorized',
+    collection: document.getElementById('prod-collection').value || '',
+    price: priceToUSD(document.getElementById('prod-price').value),
+    comparePrice: priceToUSD(document.getElementById('prod-compare').value),
+    costPerItem: priceToUSD(document.getElementById('prod-cost').value),
+    description: document.getElementById('prod-desc').value.trim(),
+    status,
+    tags,
+    image: uploadedImages[0]?.src || uploadedImages[0]?.url || '',
+    images: uploadedImages.filter(Boolean).map(img => ({ type: img.type, src: img.src || img.url })),
+    variants: variants.length ? variants : [],
+    seo: {
+      metaTitle: document.getElementById('seo-title').value.trim(),
+      metaDescription: document.getElementById('seo-desc').value.trim(),
+      urlHandle: document.getElementById('seo-url').value.trim(),
+    },
+    createdDate: today(),
+    updatedDate: today(),
+  };
+}
+
+async function saveProduct(status) {
+  const p = collectProduct(status);
+  if (!p) return;
+
+  // Save images to IndexedDB — store only keys in XML (keeps localStorage small)
+  const savedImages = await saveProductImages(p.id, p.images);
+  p.images = savedImages;
+  p.image = savedImages[0]?.src || '';
+  if (status === 'Active' && !p.image) { showToast('A main photo is required to publish.', 'error'); return; }
+
+  const xml = await getOrLoadXML();
+  const products = xmlToProducts(xml || '<products></products>');
+  const duplicate = products.find(existing => existing.id === p.id || existing.sku === p.sku);
+  if (duplicate) {
+    showToast(`SKU "${p.sku}" already exists. Use a unique SKU.`, 'error');
+    return;
+  }
+  products.unshift(p);
+  try {
+    saveXMLString(productsToXML(products));
+  } catch (e) {
+    showToast('Storage full even after image fix — try clearing old data in Settings.', 'error');
+    return;
+  }
+  logActivity('add', 'Product Added', `"${p.name}" (${p.sku}) added as ${status}`);
+  document.getElementById('unsaved-text').textContent = `Last saved: just now`;
+  showToast(status === 'Active' ? 'Product published!' : 'Draft saved!', 'success');
+  setTimeout(() => window.location = 'inventory.html', 1000);
+}
+
+document.getElementById('unsaved-draft').onclick = () => saveProduct('Draft');
+document.getElementById('unsaved-publish').onclick = () => saveProduct('Active');
+
+renderVariants();
+updateSummary();
+
+// Apply settings: currency symbol + SKU prefix placeholder
+(function() {
+  const sym = getCurrencySymbol();
+  ['prefix-price','prefix-compare','prefix-cost'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = sym;
+  });
+  const skuInput = document.getElementById('prod-sku');
+  if (skuInput) skuInput.placeholder = getSkuPrefix() + 'XXX-000';
+})();
+</script>
+
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

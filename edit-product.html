@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Edit Product</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link active">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper" style="padding-top:calc(56px + 24px); padding-bottom:80px;">
+  <!-- Page title -->
+  <div class="form-layout">
+    <div class="inline-page-header" style="grid-column: 1 / -1;">
+      <span class="form-page-back" onclick="window.location='inventory.html'">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        Back to Inventory
+      </span>
+      <div class="form-page-divider"></div>
+      <span class="form-page-title">Edit Product</span>
+      <span class="badge badge-active form-page-status" id="header-status">Active</span>
+    </div>
+
+    <!-- Main -->
+    <div class="form-main">
+
+      <!-- Alert Banner -->
+      <div class="alert-banner" id="alert-banner">
+        <div class="alert-banner-icon">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12" stroke="white" stroke-width="2"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="white" stroke-width="2"/></svg>
+        </div>
+        <div class="alert-banner-content">
+          <div class="alert-banner-title" id="alert-title">Last updated: —</div>
+          <div class="alert-banner-text" id="alert-text">No recent changes recorded.</div>
+        </div>
+        <span class="alert-banner-close" id="alert-close">×</span>
+      </div>
+
+      <!-- Product Basics -->
+      <div class="form-section">
+        <div class="form-section-title">Product Basics</div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Product Name*</label>
+          <input type="text" class="form-input" id="prod-name" placeholder="Enter product name..." />
+        </div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">SKU*</label>
+            <input type="text" class="form-input" id="prod-sku" placeholder="NW-XXX-000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="prod-status">
+              <option>Draft</option>
+              <option>Active</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="prod-desc" placeholder="Enter product description..."></textarea>
+        </div>
+      </div>
+
+      <!-- Categorization -->
+      <div class="form-section">
+        <div class="form-section-title">Categorization</div>
+        <div class="form-row" style="margin-bottom:16px;">
+          <div class="form-group">
+            <label class="form-label">Category*</label>
+            <select class="form-select" id="prod-category">
+              <option value="">Select category...</option>
+              <option>Hoodies</option>
+              <option>T-Shirts</option>
+              <option>Jackets</option>
+              <option>Pants</option>
+              <option>Accessories</option>
+              <option>Sweatshirts</option>
+              <option>Footwear</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Collection</label>
+            <select class="form-select" id="prod-collection">
+              <option value="">Select collection...</option>
+              <option>Winter 2026</option>
+              <option>Essentials</option>
+              <option>Limited Edition</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags</label>
+          <div class="tags-container" id="tags-container">
+            <input type="text" class="tag-input-field" id="tag-input" placeholder="Add tags..." />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pricing -->
+      <div class="form-section">
+        <div class="form-section-title">Pricing</div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label class="form-label">Price*</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-price">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-price" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Compare Price</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-compare">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-compare" step="0.01" min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cost per Item</label>
+            <div class="form-input-prefix">
+              <span class="input-prefix-text" id="prefix-cost">$</span>
+              <input type="number" class="form-input input-with-prefix" id="prod-cost" step="0.01" min="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Variants -->
+      <div class="form-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div class="form-section-title" style="margin-bottom:0;">Product Variants</div>
+          <button class="btn btn-secondary btn-sm" id="add-variant-btn">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Variant
+          </button>
+        </div>
+        <div id="variants-container"></div>
+      </div>
+
+      <!-- SEO -->
+      <div class="form-section">
+        <div class="form-section-title">SEO (Optional)</div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Meta Title</label>
+          <input type="text" class="form-input" id="seo-title" />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label">Meta Description</label>
+          <textarea class="form-textarea" id="seo-desc" style="min-height:80px;"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">URL Handle</label>
+          <div class="form-input-prefix">
+            <span class="input-prefix-text" style="font-size:12px;white-space:nowrap;">noirwear.com/products/</span>
+            <input type="text" class="form-input input-with-prefix" id="seo-url" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="danger-zone">
+        <div class="danger-zone-title">Danger Zone</div>
+        <div class="danger-zone-text">These actions are irreversible. Please proceed with caution.</div>
+        <div class="danger-zone-actions">
+          <button class="btn btn-warn" id="archive-btn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            Archive Product
+          </button>
+          <button class="btn btn-danger" id="delete-btn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            Delete Product
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="form-sidebar">
+
+      <!-- Product Media -->
+      <div class="form-section">
+        <div class="form-section-title">Product Media</div>
+        <p style="font-size:12px;color:var(--grey-500);margin-bottom:14px;">Up to 4 photos. Click each slot to change.</p>
+        <div id="image-slots" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+        <input type="file" id="file-input" accept="image/*" style="display:none;" />
+      </div>
+
+      <!-- Inventory Summary -->
+      <div class="form-section">
+        <div class="form-section-title">Inventory Summary</div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Total Variants:</span>
+          <span class="inv-summary-value" id="sum-variants">0</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Total Stock:</span>
+          <span class="inv-summary-value" id="sum-stock">0</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">SKU:</span>
+          <span class="inv-summary-value" id="sum-sku" style="font-family:monospace;font-size:12px;">—</span>
+        </div>
+        <div class="inv-summary-row">
+          <span class="inv-summary-label">Status:</span>
+          <span class="badge" id="sum-status-badge">Draft</span>
+        </div>
+        <div style="padding:8px 0;font-size:11.5px;color:var(--grey-400);" id="sum-dates"></div>
+      </div>
+
+      <!-- Performance -->
+      <div class="form-section">
+        <div class="form-section-title">Performance</div>
+        <div class="performance-row">
+          <span class="perf-label">Total Sales:</span>
+          <span class="perf-value" id="perf-sales">—</span>
+        </div>
+        <div class="performance-row">
+          <span class="perf-label">Revenue:</span>
+          <span class="perf-value" id="perf-revenue">—</span>
+        </div>
+        <div class="performance-row">
+          <span class="perf-label">Views:</span>
+          <span class="perf-value" id="perf-views">—</span>
+        </div>
+        <div class="performance-row">
+          <span class="perf-label">Conversion:</span>
+          <span class="perf-value" id="perf-conv">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Unsaved Bar -->
+<div class="unsaved-bar">
+  <span class="unsaved-text" id="unsaved-text">Unsaved changes • Last saved: Never</span>
+  <div class="unsaved-actions">
+    <button class="btn btn-ghost" onclick="window.location='inventory.html'">Cancel</button>
+    <button class="btn btn-secondary" id="unsaved-draft">Save Draft</button>
+    <button class="btn btn-primary" id="unsaved-update">Update Product</button>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <div class="modal-title">Delete Product</div>
+    <div class="modal-text">Are you sure you want to delete this product? This action cannot be undone and will permanently remove it from your records.</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn btn-danger" id="modal-confirm">Delete Product</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="js/utils.js"></script>
+<script>
+// Declare all at top to avoid reference errors
+let product = null;
+let allProducts = [];
+let productId = null;
+let variants = [];
+let tags = [];
+
+// Tags
+const tagInput = document.getElementById('tag-input');
+const tagsContainer = document.getElementById('tags-container');
+
+function renderTags() {
+  const chips = tags.map((t, i) =>
+    `<span class="tag-chip">${t}<span class="tag-remove" data-i="${i}">×</span></span>`
+  ).join('');
+  tagsContainer.innerHTML = chips;
+  tagsContainer.appendChild(tagInput);
+}
+
+tagInput.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ',') && tagInput.value.trim()) {
+    e.preventDefault();
+    tags.push(tagInput.value.trim().replace(/,/g,''));
+    tagInput.value = '';
+    renderTags();
+  }
+  if (e.key === 'Backspace' && !tagInput.value && tags.length) {
+    tags.pop();
+    renderTags();
+  }
+});
+
+tagsContainer.addEventListener('click', e => {
+  if (e.target.classList.contains('tag-remove')) {
+    tags.splice(parseInt(e.target.dataset.i), 1);
+    renderTags();
+  }
+  tagInput.focus();
+});
+
+// Variants
+function renderVariants() {
+  const c = document.getElementById('variants-container');
+  if (variants.length === 0) {
+    c.innerHTML = '<p style="color:var(--grey-400);font-size:13px;text-align:center;padding:12px 0;">No variants. Click "+ Add Variant" to begin.</p>';
+  } else {
+    c.innerHTML = variants.map((v, i) => `
+      <div class="variant-row">
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Size</label>' : ''}
+          <select class="form-select" onchange="variants[${i}].size=this.value;updateSummary()">
+            ${['XS','S','M','L','XL','XXL','OS','28','30','32','34','36','38','39','40','41','42','43'].map(s =>
+              `<option ${v.size===s?'selected':''}>${s}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Color</label>' : ''}
+          <select class="form-select" onchange="variants[${i}].color=this.value;updateSummary()">
+            ${['Black','White','Navy','Grey','Cream','Brown','Green','Red'].map(col =>
+              `<option ${v.color===col?'selected':''}>${col}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          ${i === 0 ? '<label class="form-label">Stock</label>' : ''}
+          <input type="number" class="form-input" value="${v.stock}" min="0" onchange="variants[${i}].stock=parseInt(this.value)||0;updateSummary()" />
+        </div>
+        <div style="${i===0?'margin-top:22px;':''}">
+          <button class="variant-delete-btn" onclick="deleteVariant(${i})">&times;</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  updateSummary();
+}
+
+function deleteVariant(i) {
+  variants.splice(i, 1);
+  renderVariants();
+}
+
+document.getElementById('add-variant-btn').onclick = () => {
+  variants.push({ size: 'M', color: 'Black', stock: 0 });
+  renderVariants();
+};
+
+function updateSummary() {
+  document.getElementById('sum-variants').textContent = variants.length;
+  document.getElementById('sum-stock').textContent = variants.reduce((s, v) => s + (v.stock || 0), 0);
+  document.getElementById('sum-sku').textContent = document.getElementById('prod-sku').value || '—';
+  const st = document.getElementById('prod-status').value;
+  const badge = document.getElementById('sum-status-badge');
+  badge.className = `badge badge-${st === 'Active' ? 'active' : 'draft'}`;
+  badge.textContent = st;
+  if (product) {
+    document.getElementById('sum-dates').innerHTML =
+      `Created: ${formatDate(product.createdDate) || '—'}<br/>Last updated: ${formatDate(product.updatedDate) || '—'}`;
+  }
+}
+
+document.getElementById('prod-sku').addEventListener('input', updateSummary);
+document.getElementById('prod-status').addEventListener('change', () => {
+  updateSummary();
+  const st = document.getElementById('prod-status').value;
+  const hdr = document.getElementById('header-status');
+  hdr.textContent = st;
+  hdr.className = `badge badge-${st === 'Active' ? 'active' : 'draft'} form-page-status`;
+});
+
+// ── 4-Slot Image Manager ──────────────────────────────────────────────
+const IMAGE_SLOTS = [
+  { type: 'main',   label: 'Main / Front' },
+  { type: 'side',   label: 'Side' },
+  { type: 'back',   label: 'Back' },
+  { type: 'detail', label: 'Detail' },
+];
+let uploadedImages = [null, null, null, null];
+let activeSlot = 0;
+
+function renderImageSlots() {
+  const container = document.getElementById('image-slots');
+  container.innerHTML = IMAGE_SLOTS.map((slot, i) => {
+    const img = uploadedImages[i];
+    return `
+      <div class="media-slot" onclick="openSlot(${i})" title="Click to upload ${slot.label}" style="
+        position:relative;cursor:pointer;border:2px dashed var(--grey-200);border-radius:10px;
+        aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        overflow:hidden;background:var(--grey-50);transition:border-color .2s;
+        ${img ? 'border-style:solid;border-color:var(--grey-300);' : ''}
+      " onmouseover="this.style.borderColor='var(--black)'" onmouseout="this.style.borderColor='${img ? 'var(--grey-300)' : 'var(--grey-200)'}'">
+        ${img ? `
+          <img id="slot-img-${i}" alt="${slot.label}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;" />
+          <div style="position:absolute;inset:0;background:rgba(0,0,0,0.45);opacity:0;transition:.2s;display:flex;align-items:center;justify-content:center;gap:6px;"
+               class="slot-overlay"
+               onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0">
+            <span style="color:#fff;font-size:11px;font-weight:600;">Change</span>
+            <span onclick="event.stopPropagation();removeSlot(${i})" style="color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0 2px;" title="Remove">×</span>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,0.6);padding:4px 6px;font-size:10px;color:#fff;font-weight:600;letter-spacing:.04em;">
+            ${i === 0 ? '★ ' : ''}${slot.label.toUpperCase()}
+          </div>
+        ` : `
+          <svg width="22" height="22" fill="none" stroke="var(--grey-400)" stroke-width="1.5" viewBox="0 0 24 24" style="margin-bottom:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span style="font-size:10px;color:var(--grey-400);font-weight:600;text-align:center;line-height:1.3;">${slot.label.toUpperCase()}</span>
+        `}
+      </div>
+    `;
+  }).join('');
+
+  // Set image srcs via JS AFTER render — avoids base64 bloat inside innerHTML
+  IMAGE_SLOTS.forEach((slot, i) => {
+    const img = uploadedImages[i];
+    if (img) {
+      const el = document.getElementById('slot-img-' + i);
+      if (el) el.src = img.src || img.url || '';
+    }
+  });
+}
+
+function openSlot(i) {
+  activeSlot = i;
+  document.getElementById('file-input').click();
+}
+
+function removeSlot(i) {
+  uploadedImages[i] = null;
+  renderImageSlots();
+}
+
+function bindFileInput() {
+  const fi = document.getElementById('file-input');
+  fi.onchange = () => {
+    const file = fi.files[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    const slot = activeSlot; // capture before async
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      uploadedImages[slot] = { url: e.target.result, src: e.target.result, name: file.name, type: IMAGE_SLOTS[slot].type };
+      renderImageSlots();
+    };
+    reader.readAsDataURL(file);
+    // Reset via clone so browser always fires change on next pick
+    const fresh = fi.cloneNode(false);
+    fi.parentNode.replaceChild(fresh, fi);
+    bindFileInput(); // re-bind on the new element
+  };
+}
+bindFileInput();
+
+// Load product
+async function init() {
+  const params = new URLSearchParams(window.location.search);
+  productId = params.get('id');
+  const xml = await getOrLoadXML();
+  if (!xml) { showToast('No data found.', 'error'); return; }
+  allProducts = xmlToProducts(xml);
+  product = allProducts.find(p => p.id === productId);
+
+  if (!product) {
+    showToast('Product not found.', 'error');
+    setTimeout(() => window.location = 'inventory.html', 1500);
+    return;
+  }
+
+  // Fill form
+  document.getElementById('prod-name').value = product.name;
+  document.getElementById('prod-sku').value = product.sku;
+  document.getElementById('prod-status').value = product.status;
+  document.getElementById('prod-desc').value = product.description;
+  document.getElementById('prod-category').value = product.category;
+  document.getElementById('prod-collection').value = product.collection;
+  document.getElementById('prod-price').value = convertPrice(product.price).toFixed(2);
+  document.getElementById('prod-compare').value = convertPrice(product.comparePrice).toFixed(2);
+  document.getElementById('prod-cost').value = convertPrice(product.costPerItem).toFixed(2);
+  document.getElementById('seo-title').value = product.seo?.metaTitle || '';
+  document.getElementById('seo-desc').value = product.seo?.metaDescription || '';
+  document.getElementById('seo-url').value = product.seo?.urlHandle || '';
+
+  tags = [...(product.tags || [])];
+  renderTags();
+
+  variants = product.variants.map(v => ({ ...v }));
+  renderVariants();
+
+  // Load images from IndexedDB (keys -> base64) then populate slots
+  const imagesToLoad = (product.images && product.images.length > 0)
+    ? product.images
+    : (product.image ? [{ type: 'main', src: product.image }] : []);
+  loadProductImages(imagesToLoad).then(resolved => {
+    resolved.forEach(img => {
+      const slotIdx = IMAGE_SLOTS.findIndex(s => s.type === img.type);
+      if (slotIdx !== -1) uploadedImages[slotIdx] = { url: img.src, src: img.src, name: img.type, type: img.type };
+    });
+    renderImageSlots();
+  });
+
+  // Alert banner
+  document.getElementById('alert-title').textContent = `Last updated: ${formatDate(product.updatedDate) || 'Unknown'}`;
+  document.getElementById('alert-text').textContent = `Product ID: ${product.id} • Category: ${product.category} • Collection: ${product.collection}`;
+  document.getElementById('header-status').textContent = product.status;
+  document.getElementById('header-status').className = `badge badge-${product.status === 'Active' ? 'active' : 'draft'} form-page-status`;
+
+  // Mock performance stats
+  const sales = Math.floor(Math.random() * 300) + 50;
+  document.getElementById('perf-sales').textContent = sales.toLocaleString();
+  document.getElementById('perf-revenue').textContent = formatPrice(sales * product.price);
+  document.getElementById('perf-views').textContent = (sales * Math.floor(Math.random() * 10 + 8)).toLocaleString();
+  document.getElementById('perf-conv').textContent = (Math.random() * 5 + 3).toFixed(1) + '%';
+
+  // Apply currency symbol from settings
+  const sym = getCurrencySymbol();
+  ['prefix-price','prefix-compare','prefix-cost'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = sym;
+  });
+
+  // Bind action buttons AFTER product is loaded — product variable is guaranteed non-null here
+      document.getElementById('unsaved-draft').onclick = () => saveProduct('Draft');
+  document.getElementById('unsaved-update').onclick = () => saveProduct(document.getElementById('prod-status').value);
+
+  document.getElementById('archive-btn').onclick = () => {
+    showConfirmModal(
+      'Archive Product',
+      'This will archive the product. It will no longer appear in your active inventory.',
+      () => {
+        const updated = collectProduct('Draft');
+        if (!updated) return;
+        updated.status = 'Archived';
+        const idx = allProducts.findIndex(p => p.id === productId);
+        if (idx !== -1) allProducts[idx] = updated;
+        saveXMLString(productsToXML(allProducts));
+        logActivity('archive', 'Product Archived', `"${updated.name}" (${updated.sku}) moved to Draft/Archived`);
+        showToast('Product archived.', 'info');
+        setTimeout(() => window.location = 'inventory.html', 1000);
+      },
+      false
+    );
+  };
+
+  document.getElementById('delete-btn').onclick = () => {
+    document.getElementById('delete-modal').classList.add('open');
+  };
+
+  updateSummary();
+}
+
+document.getElementById('alert-close').onclick = () => {
+  document.getElementById('alert-banner').style.display = 'none';
+};
+
+function collectProduct(status) {
+  if (!product) { showToast('Product not loaded yet.', 'error'); return null; }
+  const name = document.getElementById('prod-name').value.trim();
+  if (!name) { showToast('Product name is required.', 'error'); return null; }
+  return {
+    ...product,
+    name,
+    sku: document.getElementById('prod-sku').value.trim() || product.sku,
+    category: document.getElementById('prod-category').value || product.category || 'Uncategorized',
+    collection: document.getElementById('prod-collection').value,
+    price: priceToUSD(document.getElementById('prod-price').value),
+    comparePrice: priceToUSD(document.getElementById('prod-compare').value),
+    costPerItem: priceToUSD(document.getElementById('prod-cost').value),
+    description: document.getElementById('prod-desc').value.trim(),
+    status,
+    tags,
+    image: uploadedImages[0]?.src || uploadedImages[0]?.url || product.image || '',
+    images: uploadedImages.filter(Boolean).map(img => ({ type: img.type, src: img.src || img.url })),
+    variants,
+    seo: {
+      metaTitle: document.getElementById('seo-title').value.trim(),
+      metaDescription: document.getElementById('seo-desc').value.trim(),
+      urlHandle: document.getElementById('seo-url').value.trim(),
+    },
+    updatedDate: today(),
+  };
+}
+
+async function saveProduct(status) {
+  const updated = collectProduct(status);
+  if (!updated) return;
+
+  // Save images to IndexedDB — store only keys in XML (keeps localStorage small)
+  const savedImages = await saveProductImages(updated.id, updated.images);
+  updated.images = savedImages;
+  updated.image = savedImages[0]?.src || updated.image || '';
+
+  const duplicate = allProducts.find(p => p.id !== productId && (p.sku === updated.sku || p.id === updated.sku));
+  if (duplicate) {
+    showToast(`SKU "${updated.sku}" is already used by another product.`, 'error');
+    return;
+  }
+  const idx = allProducts.findIndex(p => p.id === productId);
+  if (idx !== -1) allProducts[idx] = updated;
+  else allProducts.push(updated);
+  try {
+    saveXMLString(productsToXML(allProducts));
+  } catch (e) {
+    showToast('Storage full — try clearing old data in Settings.', 'error');
+    return;
+  }
+  logActivity('edit', 'Product Updated', `"${updated.name}" (${updated.sku}) saved as ${status}`);
+  showToast(status === 'Active' ? 'Product updated!' : 'Draft saved!', 'success');
+  product = updated;
+  setTimeout(() => window.location = 'inventory.html', 1000);
+}
+
+// Delete modal (safe to bind immediately — no dependency on product)
+document.getElementById('modal-cancel').onclick = () => {
+  document.getElementById('delete-modal').classList.remove('open');
+};
+document.getElementById('modal-confirm').onclick = () => {
+  const filtered = allProducts.filter(p => p.id !== productId);
+  saveXMLString(productsToXML(filtered));
+  logActivity('delete', 'Product Deleted', `Product ID "${productId}" permanently deleted`);
+  showToast('Product deleted.', 'success');
+  setTimeout(() => window.location = 'inventory.html', 1000);
+};
+
+init();
+</script>
+
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

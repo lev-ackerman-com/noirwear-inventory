@@ -1,0 +1,327 @@
+/* =============================================
+   NOIRWEAR — Animations & Nav Enhancement
+   ============================================= */
+
+:root {
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* =============================================
+   NAV — hide on scroll + shadow
+   ============================================= */
+
+/* Smooth slide transition — applied here so it's always active */
+.nav {
+  will-change: transform;
+  transition:
+    transform 0.42s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    box-shadow 0.3s ease;
+}
+
+.nav.nav-shadow { box-shadow: 0 2px 20px rgba(0,0,0,0.08); }
+
+/* Centered links — uses flex centering on the parent instead of absolute
+   so it doesn't break when nav hides/shows */
+.nav-links {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  pointer-events: auto;
+}
+
+/* Link + underline animation */
+.nav-link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--grey-500);
+  text-decoration: none;
+  padding-bottom: 3px;
+  white-space: nowrap;
+  transition: color 0.3s var(--ease);
+}
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1.5px;
+  background: var(--black);
+  transition: width 0.30s var(--ease);
+}
+.nav-link:hover             { color: var(--black); }
+.nav-link:hover::after      { width: 100%; }
+.nav-link.active            { color: var(--black); font-weight: 600; }
+.nav-link.active::after     { width: 100%; }
+
+
+/* =============================================
+   BASE REVEAL — fade-up & fade-in
+   ============================================= */
+.fade-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-in {
+  opacity: 0;
+  transition: opacity 0.7s var(--ease);
+}
+.fade-in.visible { opacity: 1; }
+
+/* Stagger delays */
+.delay-1 { transition-delay: 0.08s; }
+.delay-2 { transition-delay: 0.16s; }
+.delay-3 { transition-delay: 0.24s; }
+.delay-4 { transition-delay: 0.32s; }
+.delay-5 { transition-delay: 0.40s; }
+.delay-6 { transition-delay: 0.48s; }
+
+
+/* =============================================
+   DASHBOARD — stat cards stagger
+   ============================================= */
+.stat-card {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+.stat-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.stat-card:nth-child(1) { transition-delay: 0.05s; }
+.stat-card:nth-child(2) { transition-delay: 0.13s; }
+.stat-card:nth-child(3) { transition-delay: 0.21s; }
+.stat-card:nth-child(4) { transition-delay: 0.29s; }
+
+/* Dashboard panels */
+.panel {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* =============================================
+   ANALYTICS — a-stat-card + a-panel stagger
+   ============================================= */
+.a-stat-card {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+.a-stat-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.a-stat-card:nth-child(1) { transition-delay: 0.05s; }
+.a-stat-card:nth-child(2) { transition-delay: 0.13s; }
+.a-stat-card:nth-child(3) { transition-delay: 0.21s; }
+.a-stat-card:nth-child(4) { transition-delay: 0.29s; }
+
+.a-panel {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.a-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.analytics-grid     .a-panel:nth-child(1) { transition-delay: 0.05s; }
+.analytics-grid     .a-panel:nth-child(2) { transition-delay: 0.15s; }
+.analytics-grid-2   .a-panel:nth-child(1) { transition-delay: 0.05s; }
+.analytics-grid-2   .a-panel:nth-child(2) { transition-delay: 0.15s; }
+.analytics-grid-bottom .a-panel:nth-child(1) { transition-delay: 0.05s; }
+.analytics-grid-bottom .a-panel:nth-child(2) { transition-delay: 0.15s; }
+.analytics-grid-bottom .a-panel:nth-child(3) { transition-delay: 0.25s; }
+
+
+/* =============================================
+   INVENTORY — header + filters + table rows
+   ============================================= */
+.inv-header {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.inv-header.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.filters-bar {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  transition-delay: 0.10s;
+}
+.filters-bar.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toolbar {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  transition-delay: 0.18s;
+}
+.toolbar.visible { opacity: 1; }
+
+.products-table-wrap {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  transition-delay: 0.24s;
+}
+.products-table-wrap.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* =============================================
+   SETTINGS — section stagger
+   ============================================= */
+.settings-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.settings-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.settings-section:nth-child(1) { transition-delay: 0.05s; }
+.settings-section:nth-child(2) { transition-delay: 0.13s; }
+.settings-section:nth-child(3) { transition-delay: 0.21s; }
+.settings-section:nth-child(4) { transition-delay: 0.29s; }
+.settings-section:nth-child(5) { transition-delay: 0.37s; }
+.settings-section:nth-child(6) { transition-delay: 0.45s; }
+
+.settings-nav {
+  opacity: 0;
+  transform: translateX(-16px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  transition-delay: 0.05s;
+}
+.settings-nav.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+
+/* =============================================
+   DATA INTEGRATION — panels stagger
+   ============================================= */
+.di-header {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.di-header.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.conn-panel {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.conn-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.di-grid .conn-panel:nth-child(1) { transition-delay: 0.05s; }
+.di-grid .conn-panel:nth-child(2) { transition-delay: 0.15s; }
+
+.xml-preview-panel {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  transition-delay: 0.10s;
+}
+.xml-preview-panel.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Validation result panels */
+.val-result {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+}
+.val-result.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* =============================================
+   XML VIEWER — header + panels
+   ============================================= */
+.viewer-header {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.viewer-header.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* =============================================
+   FORM PAGES — add-product, edit-product
+   ============================================= */
+.form-section {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+.form-section.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.form-main .form-section:nth-child(1) { transition-delay: 0.04s; }
+.form-main .form-section:nth-child(2) { transition-delay: 0.10s; }
+.form-main .form-section:nth-child(3) { transition-delay: 0.16s; }
+.form-main .form-section:nth-child(4) { transition-delay: 0.22s; }
+.form-main .form-section:nth-child(5) { transition-delay: 0.28s; }
+
+.form-sidebar .form-section {
+  transform: translateX(16px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+}
+.form-sidebar .form-section.visible {
+  transform: translateX(0);
+}
+.form-sidebar .form-section:nth-child(1) { transition-delay: 0.12s; }
+.form-sidebar .form-section:nth-child(2) { transition-delay: 0.20s; }
+.form-sidebar .form-section:nth-child(3) { transition-delay: 0.28s; }
+
+.form-page-header {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  transition-delay: 0.05s;
+}
+.form-page-header.visible {
+  opacity: 1;
+  transform: translateY(0);
+}

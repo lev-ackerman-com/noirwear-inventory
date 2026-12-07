@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Settings</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+    }
+    .settings-nav {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      height: fit-content;
+      position: sticky;
+      top: calc(var(--nav-height) + 24px);
+    }
+    .settings-nav-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--grey-100);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--grey-400);
+    }
+    .settings-nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 16px;
+      font-size: 13.5px;
+      color: var(--grey-600);
+      cursor: pointer;
+      border-left: 2px solid transparent;
+      transition: all var(--transition);
+    }
+    .settings-nav-item:hover { color: var(--black); background: var(--grey-100); }
+    .settings-nav-item.active { color: var(--black); font-weight: 500; border-left-color: var(--black); background: var(--grey-100); }
+
+    .settings-main { display: flex; flex-direction: column; gap: 16px; }
+    .settings-section {
+      background: var(--white);
+      border: 1px solid var(--grey-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .settings-section-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--grey-100);
+    }
+    .settings-section-title { font-size: 20px; font-weight: 600; margin-bottom: 2px; }
+    .settings-section-desc { font-size: 12.5px; color: var(--grey-400); }
+    .settings-section-body { padding: 20px 24px; }
+
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--grey-100);
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row-info { flex: 1; }
+    .settings-row-label { font-size: 13.5px; font-weight: 500; margin-bottom: 2px; }
+    .settings-row-desc { font-size: 12.5px; color: var(--grey-400); }
+    .settings-row-action { margin-left: 20px; flex-shrink: 0; }
+
+    /* Toggle */
+    .toggle {
+      width: 40px; height: 22px;
+      border-radius: 11px;
+      background: var(--grey-200);
+      position: relative;
+      cursor: pointer;
+      transition: background var(--transition);
+      border: none;
+      flex-shrink: 0;
+    }
+    .toggle.on { background: var(--black); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: white;
+      top: 3px; left: 3px;
+      transition: transform var(--transition);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle.on::after { transform: translateX(18px); }
+
+    /* Input row */
+    .settings-input { width: 220px; }
+
+    /* Status indicator */
+    .status-indicator {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 500;
+    }
+    .status-indicator .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+    }
+    .status-indicator.active .dot { background: var(--accent-green); }
+    .status-indicator.inactive .dot { background: var(--grey-300); }
+    .status-indicator.active { color: var(--accent-green); }
+
+    /* Danger section */
+    .settings-danger {
+      background: var(--white);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .settings-danger .settings-section-header { border-bottom-color: #fecaca; background: #fff5f5; }
+    .settings-danger .settings-section-title { color: var(--accent-red); }
+    .settings-danger .settings-section-desc { color: #f87171; }
+
+    .system-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .sys-info-item {
+      background: var(--grey-100);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .sys-info-label { font-size: 11.5px; color: var(--grey-400); margin-bottom: 4px; }
+    .sys-info-value { font-size: 13.5px; font-weight: 500; font-family: monospace; }
+
+    /* ── Section highlight animation (triggered on sidebar nav click) ── */
+    @keyframes sectionPulse {
+      0%   { box-shadow: 0 0 0 0px rgba(10,10,10,0);  border-color: var(--grey-200); background-color: var(--white); }
+      15%  { box-shadow: 0 0 0 4px rgba(10,10,10,0.08); border-color: var(--black);    background-color: #f7f7f5; }
+      50%  { box-shadow: 0 0 0 4px rgba(10,10,10,0.05); border-color: var(--black);    background-color: #f7f7f5; }
+      100% { box-shadow: 0 0 0 0px rgba(10,10,10,0);  border-color: var(--grey-200); background-color: var(--white); }
+    }
+    .section-highlight {
+      animation: sectionPulse 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    /* Danger zone uses a red-tinted pulse */
+    .settings-danger.section-highlight {
+      animation: none;
+    }
+    @keyframes dangerPulse {
+      0%   { box-shadow: 0 0 0 0px rgba(239,68,68,0);    border-color: #fecaca; }
+      15%  { box-shadow: 0 0 0 4px rgba(239,68,68,0.15); border-color: #ef4444; }
+      50%  { box-shadow: 0 0 0 4px rgba(239,68,68,0.10); border-color: #ef4444; }
+      100% { box-shadow: 0 0 0 0px rgba(239,68,68,0);    border-color: #fecaca; }
+    }
+    .settings-danger.section-highlight {
+      animation: dangerPulse 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+  </style>
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="inventory.html" class="nav-link">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="settings.html" class="nav-link active">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link ">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link active">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<div class="page-wrapper">
+  <div class="page-content">
+
+    <div class="fade-up" style="margin-bottom:24px;">
+      <h1 style="font-size:35px;font-weight:700;letter-spacing:-0.02em;margin-bottom:4px;">Settings</h1>
+      <p style="font-size:14px;color:var(--grey-400);">Manage your system preferences and configuration</p>
+    </div>
+
+    <div class="settings-layout">
+
+      <!-- Side Nav -->
+      <div class="settings-nav">
+        <div class="settings-nav-header">Settings</div>
+        <div class="settings-nav-item active" onclick="scrollToSection('general')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+          General
+        </div>
+        <div class="settings-nav-item" onclick="scrollToSection('inventory')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          Inventory
+        </div>
+        <div class="settings-nav-item" onclick="scrollToSection('xml')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          XML & Data
+        </div>
+        <div class="settings-nav-item" onclick="scrollToSection('notifications')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          Notifications
+        </div>
+        <div class="settings-nav-item" onclick="scrollToSection('system')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/></svg>
+          System
+        </div>
+        <div class="settings-nav-item" onclick="scrollToSection('danger')" style="color:var(--accent-red);">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Danger Zone
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="settings-main">
+
+        <!-- General -->
+        <div class="settings-section" id="general">
+          <div class="settings-section-header">
+            <div class="settings-section-title">General</div>
+            <div class="settings-section-desc">Basic system preferences</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Store Name</div>
+                <div class="settings-row-desc">The name displayed across the system</div>
+              </div>
+              <div class="settings-row-action">
+                <input type="text" id="set-store-name" class="form-input settings-input" value="NOIRWEAR" />
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Currency</div>
+                <div class="settings-row-desc">Default currency for all pricing</div>
+              </div>
+              <div class="settings-row-action">
+                <select id="set-currency" class="form-select settings-input">
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                  <option value="PHP">PHP — Philippine Peso</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Date Format</div>
+                <div class="settings-row-desc">How dates are displayed in the system</div>
+              </div>
+              <div class="settings-row-action">
+                <select id="set-date-format" class="form-select settings-input">
+                  <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                  <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                  <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Items per Page</div>
+                <div class="settings-row-desc">Number of products shown per page in inventory</div>
+              </div>
+              <div class="settings-row-action">
+                <select id="set-items-per-page" class="form-select settings-input">
+                  <option value="8">8</option>
+                  <option value="12">12</option>
+                  <option value="16">16</option>
+                  <option value="24">24</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Save Bar -->
+        <div id="save-bar" style="display:none;position:fixed;bottom:28px;right:28px;z-index:999;">
+          <div style="display:flex;justify-content:flex-end;pointer-events:auto;">
+            <div style="background:var(--black);color:#fff;border-radius:var(--radius-md);padding:10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(0,0,0,0.22);font-size:13.5px;">
+              <span style="opacity:0.7;">Unsaved changes</span>
+              <button onclick="saveSettings()" style="background:#fff;color:var(--black);border:none;border-radius:6px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">Save Settings</button>
+            </div>
+          </div>
+        </div>
+
+                <!-- Inventory -->
+        <div class="settings-section" id="inventory">
+          <div class="settings-section-header">
+            <div class="settings-section-title">Inventory</div>
+            <div class="settings-section-desc">Stock management preferences</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Low Stock Threshold</div>
+                <div class="settings-row-desc">Alert when stock falls below this number</div>
+              </div>
+              <div class="settings-row-action">
+                <input type="number" id="set-low-stock-threshold" class="form-input settings-input" value="10" min="1" />
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Auto-archive Out of Stock</div>
+                <div class="settings-row-desc">Automatically archive products with 0 stock</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-auto-archive" class="toggle" onclick="this.classList.toggle('on');autoSave()" title="Toggle"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Show Out of Stock Products</div>
+                <div class="settings-row-desc">Display products with no stock in inventory view</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-show-oos" class="toggle on" onclick="this.classList.toggle('on');autoSave()" title="Toggle"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Default SKU Prefix</div>
+                <div class="settings-row-desc">Auto-prefix for new product SKUs</div>
+              </div>
+              <div class="settings-row-action">
+                <input type="text" id="set-sku-prefix" class="form-input settings-input" value="NW-" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- XML & Data -->
+        <div class="settings-section" id="xml">
+          <div class="settings-section-header">
+            <div class="settings-section-title">XML & Data</div>
+            <div class="settings-section-desc">Data integration and XML settings</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">XML Integration</div>
+                <div class="settings-row-desc">Connect and sync with external XML feeds</div>
+              </div>
+              <div class="settings-row-action">
+                <div class="status-indicator active">
+                  <span class="dot"></span> Active
+                </div>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Auto-sync Interval</div>
+                <div class="settings-row-desc">How often to automatically sync XML data</div>
+              </div>
+              <div class="settings-row-action">
+                <select id="set-sync-interval" class="form-select settings-input">
+                  <option value="15">Every 15 minutes</option>
+                  <option value="30" selected>Every 30 minutes</option>
+                  <option value="60">Every hour</option>
+                  <option value="360">Every 6 hours</option>
+                  <option value="0">Manual only</option>
+                </select>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Validate on Import</div>
+                <div class="settings-row-desc">Validate XML schema before importing data</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-validate-import" class="toggle on" onclick="this.classList.toggle('on');autoSave()" title="Toggle"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">XML Data</div>
+                <div class="settings-row-desc">Reload factory data from default XML file</div>
+              </div>
+              <div class="settings-row-action">
+                <button class="btn btn-secondary btn-sm" onclick="reloadDefaultXML()">Reload Default Data</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="settings-section" id="notifications">
+          <div class="settings-section-header">
+            <div class="settings-section-title">Notifications</div>
+            <div class="settings-section-desc">Configure system alerts and notifications</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Low Stock Alerts</div>
+                <div class="settings-row-desc">Show ticker alert when products are low</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-notif-low-stock" class="toggle on" onclick="this.classList.toggle('on');autoSave()"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">XML Import Notifications</div>
+                <div class="settings-row-desc">Notify when XML imports complete or fail</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-notif-xml" class="toggle on" onclick="this.classList.toggle('on');autoSave()"></button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label">Connection Errors</div>
+                <div class="settings-row-desc">Alert on failed data source connections</div>
+              </div>
+              <div class="settings-row-action">
+                <button id="tog-notif-errors" class="toggle on" onclick="this.classList.toggle('on');autoSave()"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="settings-section" id="system">
+          <div class="settings-section-header">
+            <div class="settings-section-title">System Information</div>
+            <div class="settings-section-desc">Technical details about the current installation</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="system-info-grid" id="sys-info-grid">
+              <div class="sys-info-item">
+                <div class="sys-info-label">System Version</div>
+                <div class="sys-info-value">NOIRWEAR v1.0.0</div>
+              </div>
+              <div class="sys-info-item">
+                <div class="sys-info-label">Data Storage</div>
+                <div class="sys-info-value">localStorage (XML)</div>
+              </div>
+              <div class="sys-info-item">
+                <div class="sys-info-label">Total Products</div>
+                <div class="sys-info-value" id="sys-products">Loading...</div>
+              </div>
+              <div class="sys-info-item">
+                <div class="sys-info-label">XML Data Size</div>
+                <div class="sys-info-value" id="sys-xml-size">Loading...</div>
+              </div>
+              <div class="sys-info-item">
+                <div class="sys-info-label">Last XML Sync</div>
+                <div class="sys-info-value" id="sys-last-sync">—</div>
+              </div>
+              <div class="sys-info-item">
+                <div class="sys-info-label">Browser</div>
+                <div class="sys-info-value" id="sys-browser">—</div>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn btn-secondary btn-sm" onclick="saveSettings()">Save Settings</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-danger" id="danger">
+          <div class="settings-section-header">
+            <div class="settings-section-title">Danger Zone</div>
+            <div class="settings-section-desc">These actions are irreversible. Please proceed with caution.</div>
+          </div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label" style="color:var(--accent-red);">Reset All Data</div>
+                <div class="settings-row-desc">Clear all product data and reload from default XML</div>
+              </div>
+              <div class="settings-row-action">
+                <button class="btn btn-danger btn-sm" onclick="confirmReset()">Reset Data</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info">
+                <div class="settings-row-label" style="color:var(--accent-red);">Clear All Local Storage</div>
+                <div class="settings-row-desc">Remove all saved data from this browser</div>
+              </div>
+              <div class="settings-row-action">
+                <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">Clear All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container"></div>
+<script src="js/utils.js"></script>
+<script>
+// Settings constants and getSettings() are defined in utils.js
+
+// Bug Fix #3: Load saved settings into fields on page load
+function loadSettingsIntoForm() {
+  const s = getSettings();
+
+  document.getElementById('set-store-name').value        = s.storeName;
+  document.getElementById('set-currency').value          = s.currency;
+  document.getElementById('set-date-format').value       = s.dateFormat;
+  document.getElementById('set-items-per-page').value    = s.itemsPerPage;
+  document.getElementById('set-low-stock-threshold').value = s.lowStockThreshold;
+  document.getElementById('set-sku-prefix').value        = s.skuPrefix;
+  document.getElementById('set-sync-interval').value     = s.syncInterval;
+
+  // Bug Fix #4: Restore toggle states
+  setToggle('tog-auto-archive',    s.togAutoArchive);
+  setToggle('tog-show-oos',        s.togShowOos);
+  setToggle('tog-validate-import', s.togValidateImport);
+  setToggle('tog-notif-low-stock', s.togNotifLowStock);
+  setToggle('tog-notif-xml',       s.togNotifXml);
+  setToggle('tog-notif-errors',    s.togNotifErrors);
+}
+
+function setToggle(id, isOn) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (isOn) el.classList.add('on');
+  else el.classList.remove('on');
+}
+
+function getToggle(id) {
+  return document.getElementById(id)?.classList.contains('on') ?? false;
+}
+
+function saveSettings() {
+  const s = {
+    storeName:         document.getElementById('set-store-name').value.trim() || 'NOIRWEAR',
+    currency:          document.getElementById('set-currency').value,
+    dateFormat:        document.getElementById('set-date-format').value,
+    itemsPerPage:      document.getElementById('set-items-per-page').value,
+    lowStockThreshold: document.getElementById('set-low-stock-threshold').value,
+    skuPrefix:         document.getElementById('set-sku-prefix').value.trim(),
+    syncInterval:      document.getElementById('set-sync-interval').value,
+    togAutoArchive:    getToggle('tog-auto-archive'),
+    togShowOos:        getToggle('tog-show-oos'),
+    togValidateImport: getToggle('tog-validate-import'),
+    togNotifLowStock:  getToggle('tog-notif-low-stock'),
+    togNotifXml:       getToggle('tog-notif-xml'),
+    togNotifErrors:    getToggle('tog-notif-errors'),
+  };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+  const bar = document.getElementById('save-bar');
+  if (bar) bar.style.display = 'none';
+  showToast('Settings saved!', 'success');
+}
+
+// Auto-save: debounced, silent (no toast)
+let _autoSaveTimer = null;
+function autoSave() {
+  const bar = document.getElementById('save-bar');
+  if (bar) bar.style.display = 'block';
+  clearTimeout(_autoSaveTimer);
+  _autoSaveTimer = setTimeout(() => {
+    const s = {
+      storeName:         document.getElementById('set-store-name').value.trim() || 'NOIRWEAR',
+      currency:          document.getElementById('set-currency').value,
+      dateFormat:        document.getElementById('set-date-format').value,
+      itemsPerPage:      document.getElementById('set-items-per-page').value,
+      lowStockThreshold: document.getElementById('set-low-stock-threshold').value,
+      skuPrefix:         document.getElementById('set-sku-prefix').value.trim(),
+      syncInterval:      document.getElementById('set-sync-interval').value,
+      togAutoArchive:    getToggle('tog-auto-archive'),
+      togShowOos:        getToggle('tog-show-oos'),
+      togValidateImport: getToggle('tog-validate-import'),
+      togNotifLowStock:  getToggle('tog-notif-low-stock'),
+      togNotifXml:       getToggle('tog-notif-xml'),
+      togNotifErrors:    getToggle('tog-notif-errors'),
+    };
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    
+  }, 3000);
+}
+
+// Bug Fix #1: Renamed from scrollTo() + fixed offset + highlight animation
+function scrollToSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  // Account for: sticky nav (56px) + page-content top padding (40px) + breathing room (12px)
+  const OFFSET = 56 + 40 + 12;
+  const top = el.getBoundingClientRect().top + window.scrollY - OFFSET;
+
+  window.scrollTo({ top, behavior: 'smooth' });
+
+  // Highlight animation: pulse the section border + background flash
+  el.classList.remove('section-highlight');
+  void el.offsetWidth; // force reflow so animation restarts if called twice
+  el.classList.add('section-highlight');
+  setTimeout(() => el.classList.remove('section-highlight'), 1800);
+}
+
+// Nav highlight on click
+document.querySelectorAll('.settings-nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// Scroll spy — update sidebar active state as user scrolls
+const SECTION_IDS = ['general', 'inventory', 'xml', 'notifications', 'system', 'danger'];
+const NAV_ITEMS   = document.querySelectorAll('.settings-nav-item');
+
+function updateNavOnScroll() {
+  const OFFSET = 56 + 40 + 60; // nav + padding + lookahead
+  let current = SECTION_IDS[0];
+  for (const id of SECTION_IDS) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= OFFSET) current = id;
+  }
+  NAV_ITEMS.forEach((item, i) => {
+    item.classList.toggle('active', SECTION_IDS[i] === current);
+  });
+}
+
+window.addEventListener('scroll', updateNavOnScroll, { passive: true });
+
+async function init() {
+  // Load saved settings first
+  loadSettingsIntoForm();
+
+  // System info
+  const xml = await getOrLoadXML();
+  if (xml) {
+    const products = xmlToProducts(xml);
+    document.getElementById('sys-products').textContent = products.length + ' products';
+    const kb = (new Blob([xml]).size / 1024).toFixed(1);
+    document.getElementById('sys-xml-size').textContent = kb + ' KB';
+  } else {
+    document.getElementById('sys-products').textContent = '0 products';
+    document.getElementById('sys-xml-size').textContent = '0 KB';
+  }
+
+  document.getElementById('sys-last-sync').textContent = new Date().toLocaleString();
+  document.getElementById('sys-browser').textContent = navigator.userAgent.split(' ').slice(-1)[0] || 'Unknown';
+}
+
+async function reloadDefaultXML() {
+  localStorage.removeItem('noirwear_products_xml');
+  const xml = await getOrLoadXML();
+  if (xml) {
+    showToast('Default XML data reloaded!', 'success');
+    init();
+  } else {
+    showToast('Could not load default XML. Make sure products.xml is in the data/ folder.', 'error');
+  }
+}
+
+function confirmReset() {
+  showConfirmModal(
+    'Reset All Data',
+    'This will clear all product data and reload from the default XML file. This cannot be undone.',
+    async () => {
+      // Clear both legacy localStorage key AND IndexedDB entry
+      localStorage.removeItem('noirwear_products_xml');
+      await resetXML();
+      const xml = await loadDefaultXML();
+      if (xml) {
+        showToast('Data reset to defaults!', 'success');
+        init();
+      } else {
+        showToast('Reset done. Reload the page to reinitialize.', 'info');
+      }
+    },
+    true
+  );
+}
+
+function confirmClearAll() {
+  showConfirmModal(
+    'Clear All Local Storage',
+    'This will remove ALL saved data from this browser including product records. You will need to reload the default XML manually.',
+    async () => {
+      localStorage.clear();
+      await resetXML();
+      // Also clear the images IndexedDB
+      await new Promise(resolve => {
+        const req = indexedDB.deleteDatabase('noirwear_images');
+        req.onsuccess = resolve;
+        req.onerror = resolve;
+        req.onblocked = resolve;
+      });
+      showToast('All data cleared.', 'success');
+      setTimeout(() => window.location.reload(), 1000);
+    },
+    true
+  );
+}
+
+
+// Wire inputs/selects to auto-save on change
+['set-store-name','set-currency','set-date-format','set-items-per-page',
+ 'set-low-stock-threshold','set-sku-prefix','set-sync-interval'].forEach(function(id) {
+  var el = document.getElementById(id);
+  if (el) el.addEventListener('change', autoSave);
+});
+
+init();
+</script>
+
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

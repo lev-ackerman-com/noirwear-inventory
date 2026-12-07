@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOIRWEAR — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/noirwear-animations.css" />
+  <style>
+    .dashboard-hero {
+      position: relative;
+      /* full-bleed breakout: escape the padded max-width container */
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-top: -40px;
+      margin-bottom: 40px;
+      height: 480px;
+      overflow: hidden;
+      border-radius: 0;
+    }
+
+    .dashboard-hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.08) 100%),
+        linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 40%);
+      z-index: 1;
+    }
+
+    .dashboard-hero img.hero-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      z-index: 0;
+    }
+
+    .dashboard-hero-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 48px 48px 44px 72px;
+      max-width: 720px;
+    }
+
+    /* Hero fade-up animations */
+    .hero-fade {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+                  transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .hero-fade.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hero-fade.delay-1 { transition-delay: 0.10s; }
+    .hero-fade.delay-2 { transition-delay: 0.22s; }
+    .hero-fade.delay-3 { transition-delay: 0.34s; }
+    .hero-fade.delay-4 { transition-delay: 0.46s; }
+
+    .dashboard-hero h1 {
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .dashboard-hero h2 {
+      font-size: 48px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 16px;
+    }
+    .dashboard-hero p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.7);
+      max-width: 400px;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Hero-specific ghost buttons — clearly visible over dark image */
+    .btn-hero-ghost {
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: #fff;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .btn-hero-ghost:hover {
+      background: rgba(255,255,255,0.28);
+      border-color: rgba(255,255,255,0.85);
+      transform: translateY(-1px);
+    }
+    .btn-hero-ghost:active {
+      transform: translateY(0);
+      background: rgba(255,255,255,0.18);
+    }
+
+    /* Primary button on dark hero — same style as ghost buttons */
+    .dashboard-hero .btn-primary {
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: #fff;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+    .dashboard-hero .btn-primary:hover {
+      background: rgba(255,255,255,0.28);
+      border-color: rgba(255,255,255,0.85);
+      transform: translateY(-1px);
+    }
+    .dashboard-hero .btn-primary:active {
+      transform: translateY(0);
+      background: rgba(255,255,255,0.18);
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+    }
+
+    .view-all-link {
+      font-size: 13px;
+      color: var(--grey-400);
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+    .view-all-link:hover { color: var(--black); }
+
+    .system-status-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--grey-100);
+    }
+
+    .system-status-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--grey-500);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+  </style>
+  <link rel="stylesheet" href="css/noirwear-mobile.css">
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo">NOIR<span class="logo-wear">WEAR</span></div>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link active">Dashboard</a>
+    <a href="inventory.html" class="nav-link">Product Inventory</a>
+    <a href="data-integration.html" class="nav-link">Data Integration (XML)</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    
+    <a href="settings.html" class="nav-link">Settings</a>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-icon-btn" title="Notifications" id="notif-btn">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </button>
+    <div class="nav-avatar">NW</div>
+  </div>
+  <!-- Burger (mobile only) -->
+  <button class="nav-burger" id="nav-burger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<!-- Mobile Drawer -->
+<div class="nav-drawer" id="nav-drawer">
+  <a href="index.html" class="nav-drawer-link active">Dashboard</a>
+  <a href="inventory.html" class="nav-drawer-link ">Inventory</a>
+  <a href="analytics.html" class="nav-drawer-link ">Analytics</a>
+  <a href="settings.html" class="nav-drawer-link ">Settings</a>
+  <a href="data-integration.html" class="nav-drawer-link ">Data Integration</a>
+  <a href="xml-viewer.html" class="nav-drawer-link ">XML Viewer</a>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
+<!-- Ticker -->
+<div class="ticker">
+  <div class="ticker-track" id="ticker-track">
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<div class="page-wrapper with-ticker">
+  <div class="page-content">
+
+    <!-- Hero -->
+    <div class="dashboard-hero">
+      <img class="hero-bg" src="../src/photos/dash.png" alt="" />
+      <div class="dashboard-hero-content">
+        <h1 class="hero-fade">2026 Noirwear Collection</h1>
+        <h2 class="hero-fade delay-1">Dashboard</h2>
+        <p class="hero-fade delay-2">Manage your high-fashion inventory with precision. Track seasonal drops, monitor stock levels, and streamline your editorial workflow.</p>
+        <div class="hero-actions hero-fade delay-3">
+          <button class="btn btn-primary btn-lg" onclick="window.location='add-product.html'">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add New Product
+          </button>
+          <button class="btn btn-hero-ghost" onclick="window.location='data-integration.html'">Import XML Data</button>
+          <button class="btn btn-hero-ghost" onclick="window.location='analytics.html'">View Analytics</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="stat-cards" id="stat-cards">
+      <div class="stat-card">
+        <div class="stat-card-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="stat-value" id="total-skus">—</div>
+        <div class="stat-label">Total SKUs</div>
+        <div class="stat-sub">+12% from last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <div class="stat-value" id="active-products">—</div>
+        <div class="stat-label">Active Products</div>
+        <div class="stat-sub">+8% from last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <div class="stat-value warn" id="low-stock">—</div>
+        <div class="stat-label">Low Stock Alerts</div>
+        <div class="stat-sub warn-text">Requires attention</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="stat-value orange" id="pending-imports">12</div>
+        <div class="stat-label">Pending Imports</div>
+        <div class="stat-sub orange-text">XML processing</div>
+      </div>
+    </div>
+
+    <!-- Bottom Grid -->
+    <div class="bottom-grid">
+      <!-- Recent Activity -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Activity</div>
+          <span class="view-all-link" onclick="window.location='analytics.html'">View All Activity</span>
+        </div>
+        <div class="panel-body" id="activity-list">
+          <p style="color:var(--grey-400);font-size:13px;">Loading activity...</p>
+        </div>
+      </div>
+
+      <!-- Quick Access -->
+      <div>
+        <div class="panel">
+          <div class="panel-body">
+            <div class="quick-link" onclick="window.location='inventory.html'">
+              <div class="quick-link-info">
+                <div class="quick-link-name">Inventory Management</div>
+                <div class="quick-link-desc">Manage products &amp; stock</div>
+              </div>
+              <span class="quick-link-arrow">→</span>
+            </div>
+            <div class="quick-link" onclick="window.location='data-integration.html'">
+              <div class="quick-link-info">
+                <div class="quick-link-name">XML Integration</div>
+                <div class="quick-link-desc">Data import &amp; export</div>
+              </div>
+              <span class="quick-link-arrow">→</span>
+            </div>
+            <div class="quick-link" onclick="window.location='analytics.html'">
+              <div class="quick-link-info">
+                <div class="quick-link-name">Analytics Dashboard</div>
+                <div class="quick-link-desc">Sales &amp; performance</div>
+              </div>
+              <span class="quick-link-arrow">→</span>
+            </div>
+            <div class="quick-link" onclick="window.location='inventory.html'">
+              <div class="quick-link-info">
+                <div class="quick-link-name">Bulk Operations</div>
+                <div class="quick-link-desc">Mass edit &amp; updates</div>
+              </div>
+              <span class="quick-link-arrow">→</span>
+            </div>
+
+            <div class="system-status-section">
+              <div class="system-status-title">System Status</div>
+              <div class="status-item">
+                <span><span class="status-dot"></span>XML Integration</span>
+                <span style="font-size:12px;color:var(--accent-green);font-weight:500;">Active</span>
+              </div>
+              <div class="status-item">
+                <span><span class="status-dot"></span>Database Sync</span>
+                <span style="font-size:12px;color:var(--accent-green);font-weight:500;">Connected</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container"></div>
+
+<script src="js/utils.js"></script>
+<script>
+(async () => {
+  // Trigger hero fade-up animations immediately on load
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      document.querySelectorAll('.hero-fade').forEach(el => el.classList.add('visible'));
+    }, 80);
+  });
+
+  // Ticker
+  const tickerItems = [
+    { text: 'NEW DROP: Winter Collection 2024', cls: '' },
+    { text: 'LOW STOCK: Essential Hoodies', cls: 'warn', color: 'var(--accent-orange)' },
+    { text: 'XML Integration: Active', cls: 'xml' },
+    { text: '5 Products Pending Import', cls: 'pending' },
+    { text: 'NEW DROP: Winter Collection 2024', cls: '' },
+    { text: 'LOW STOCK: Essential Hoodies', cls: 'warn', color: 'var(--accent-orange)' },
+    { text: 'XML Integration: Active', cls: 'xml' },
+    { text: '5 Products Pending Import', cls: 'pending' },
+  ];
+  const track = document.getElementById('ticker-track');
+  track.innerHTML = tickerItems.map(t =>
+    `<span class="ticker-item"><span class="ticker-dot ${t.cls}"></span>${t.text}</span>`
+  ).join('');
+
+  // Load products
+  const xml = await getOrLoadXML();
+  if (!xml) return;
+  const products = xmlToProducts(xml);
+
+  // ── Real stats ─────────────────────────────────────────
+  const totalVariants = products.reduce((s, p) => s + p.variants.length, 0);
+  const active        = products.filter(p => p.status === 'Active');
+  const lowStock      = products.filter(p => p.totalStock > 0 && p.totalStock <= 10);
+  // Pending imports = products with Draft status (haven't been activated yet)
+  const pending       = products.filter(p => p.status === 'Draft');
+
+  document.getElementById('total-skus').textContent         = totalVariants.toLocaleString();
+  document.getElementById('active-products').textContent    = active.length.toLocaleString();
+  document.getElementById('low-stock').textContent          = lowStock.length;
+  document.getElementById('pending-imports').textContent    = pending.length;
+  // Update pending sub-text
+  const pendingSub = document.querySelector('#stat-cards .stat-card:last-child .stat-sub');
+  if (pendingSub) pendingSub.textContent = pending.length === 0 ? 'All up to date' : 'Draft / unpublished';
+
+  // ── Real activity log ───────────────────────────────────
+  const log = getActivityLog();
+  const list = document.getElementById('activity-list');
+
+  if (!log.length) {
+    list.innerHTML = `<p style="color:var(--grey-400);font-size:13px;padding:8px 0;">
+      No activity yet. Start by adding or editing products.
+    </p>`;
+  } else {
+    const iconMap = {
+      add:      { icon: '+',  bg: '#22c55e' },
+      edit:     { icon: '✎',  bg: '#3b82f6' },
+      delete:   { icon: '✕',  bg: '#ef4444' },
+      archive:  { icon: '⊠',  bg: '#f97316' },
+      import:   { icon: '↑',  bg: '#a78bfa' },
+      bulk_tag: { icon: '⊕',  bg: '#0ea5e9' },
+      export:   { icon: '↓',  bg: '#6b6b65' },
+      stock:    { icon: '⚡', bg: '#eab308' },
+    };
+    list.innerHTML = log.slice(0, 6).map(a => {
+      const m = iconMap[a.type] || { icon: '•', bg: '#a8a8a0' };
+      return `
+        <div class="activity-item">
+          <div class="activity-icon" style="background:${m.bg}">${m.icon}</div>
+          <div class="activity-content">
+            <div class="activity-title">${a.title}</div>
+            <div class="activity-sub">${a.detail}</div>
+          </div>
+          <div class="activity-time">${activityTimeAgo(a.ts)}</div>
+        </div>`;
+    }).join('') + `
+      <div style="text-align:center;padding-top:16px;">
+        <span class="view-all-link" onclick="window.location='analytics.html'"
+              style="font-size:13px;color:var(--grey-400);">View All Activity</span>
+      </div>`;
+  }
+})();
+</script>
+<script src="js/noirwear-anim.js"></script>
+</body>
+</html>

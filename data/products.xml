@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<products>
+  <product id="NW-HOD-001">
+    <name>Essential Black Hoodie</name>
+    <sku>NW-HOD-001</sku>
+    <category>Hoodies</category>
+    <collection>Winter 2026</collection>
+    <price>1999.99</price>
+    <comparePrice>2599.99</comparePrice>
+    <costPerItem>599.00</costPerItem>
+    <description>Premium heavyweight cotton hoodie with minimalist design. Features oversized fit, kangaroo pocket, and ribbed cuffs. Perfect for layering or standalone wear.</description>
+    <status>Active</status>
+    <tags>streetwear,minimal,oversized,essentials</tags>
+    <images>
+      <image type="main">src/photos/hoodie1.png</image>
+      <image type="side">src/photos/hoodie2.png</image>
+      <image type="back">src/photos/hoodie3.png</image>
+      <image type="detail">src/photos/hoodie4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>24</stock></variant>
+      <variant><size>M</size><color>Black</color><stock>18</stock></variant>
+      <variant><size>L</size><color>Black</color><stock>32</stock></variant>
+      <variant><size>XL</size><color>Black</color><stock>15</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Essential Hoodie - Premium Streetwear | NOIRWEAR</metaTitle>
+      <metaDescription>Shop the Essential Hoodie from NOIRWEAR. Premium heavyweight cotton, oversized fit, minimalist design.</metaDescription>
+      <urlHandle>essential-hoodie</urlHandle>
+    </seo>
+    <createdDate>2026-05-10</createdDate>
+    <updatedDate>2026-05-15</updatedDate>
+  </product>
+  <product id="NW-TSH-002">
+    <name>Minimalist Tee</name>
+    <sku>NW-TSH-002</sku>
+    <category>T-Shirts</category>
+    <collection>Essentials</collection>
+    <price>899.99</price>
+    <comparePrice>1499.99</comparePrice>
+    <costPerItem>399.00</costPerItem>
+    <description>Clean-cut essential tee in premium cotton blend. Relaxed fit with dropped shoulders.</description>
+    <status>Active</status>
+    <tags>minimal,essentials,tee</tags>
+    <images>
+      <image type="main">src/photos/tshirt1.png</image>
+      <image type="side">src/photos/tshirt2.png</image>
+      <image type="back">src/photos/tshirt3.png</image>
+      <image type="detail">src/photos/tshirt4.png</image>
+    </images>
+    <variants>
+      <variant><size>XS</size><color>Black</color><stock>5</stock></variant>
+      <variant><size>S</size><color>White</color><stock>20</stock></variant>
+      <variant><size>M</size><color>Black</color><stock>30</stock></variant>
+      <variant><size>L</size><color>Black</color><stock>15</stock></variant>
+      <variant><size>XL</size><color>White</color><stock>8</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Minimalist Tee | NOIRWEAR</metaTitle>
+      <metaDescription>Essential tee from NOIRWEAR. Premium cotton blend, relaxed fit.</metaDescription>
+      <urlHandle>minimalist-tee</urlHandle>
+    </seo>
+    <createdDate>2026-05-10</createdDate>
+    <updatedDate>2026-05-13</updatedDate>
+  </product>
+  <product id="NW-JAC-003">
+    <name>Windbreaker Jacket</name>
+    <sku>NW-JAC-003</sku>
+    <category>Jackets</category>
+    <collection>Limited Edition</collection>
+    <price>3799.99</price>
+    <comparePrice>4299.99</comparePrice>
+    <costPerItem>1599.99</costPerItem>
+    <description>Premium genuine windbreaker jacket with satin lining. A statement piece for the discerning wardrobe.</description>
+    <status>Active</status>
+    <tags>windbreaker,bomber,limited,premium</tags>
+    <images>
+      <image type="main">src/photos/windbreaker1.png</image>
+      <image type="side">src/photos/windbreaker2.png</image>
+      <image type="back">src/photos/windbreaker3.png</image>
+      <image type="detail">src/photos/windbreaker4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>8</stock></variant>
+      <variant><size>M</size><color>Black</color><stock>12</stock></variant>
+      <variant><size>L</size><color>Black</color><stock>32</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Windbreaker Jacket - Limited Edition | NOIRWEAR</metaTitle>
+      <metaDescription>Premium windbreaker jacket. Limited edition piece from NOIRWEAR.</metaDescription>
+      <urlHandle>Windbreaker-jacket</urlHandle>
+    </seo>
+    <createdDate>2026-05-08</createdDate>
+    <updatedDate>2026-05-14</updatedDate>
+  </product>
+  <product id="NW-PNT-004">
+    <name>Obsidian Denim</name>
+    <sku>NW-PNT-004</sku>
+    <category>Pants</category>
+    <collection>Essentials</collection>
+    <price>1499.99</price>
+    <comparePrice>1699.99</comparePrice>
+    <costPerItem>859.99</costPerItem>
+    <description>Baggy wide-leg denim with a relaxed fit. Durable essential piece with NOIRWEAR branding.</description>
+    <status>Active</status>
+    <tags>pant,denim,essential,baggy</tags>
+    <images>
+      <image type="main">src/photos/baggy1.png</image>
+      <image type="side">src/photos/baggy2.png</image>
+      <image type="back">src/photos/baggy3.png</image>
+      <image type="detail">src/photos/baggy4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>290</stock></variant>
+      <variant><size>M</size><color>Black</color><stock>15</stock></variant>
+      <variant><size>L</size><color>Gray</color><stock>163</stock></variant>
+      <variant><size>OS</size><color>Gray</color><stock>539</stock></variant>
+      <variant><size>OS</size><color>Black</color><stock>739</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Obsidian Denim | NOIRWEAR</metaTitle>
+      <metaDescription>Baggy wide-leg denim with a relaxed fit from NOIRWEAR essentials collection.</metaDescription>
+      <urlHandle>obsidian-denim</urlHandle>
+    </seo>
+    <createdDate>2026-05-08</createdDate>
+    <updatedDate>2026-05-18</updatedDate>
+  </product>
+  <product id="NW-ACC-005">
+    <name>Essential Beanie</name>
+    <sku>NW-ACC-005</sku>
+    <category>Accessories</category>
+    <collection>Essentials</collection>
+    <price>499.99</price>
+    <comparePrice>599.99</comparePrice>
+    <costPerItem>189.99</costPerItem>
+    <description>Ribbed knit beanie in premium wool blend. One size fits all.</description>
+    <status>Active</status>
+    <tags>beanie,accessories,essentials,wool</tags>
+    <images>
+      <image type="main">src/photos/bullcap1.png</image>
+      <image type="side">src/photos/bullcap2.png</image>
+      <image type="back">src/photos/bullcap3.png</image>
+      <image type="detail">src/photos/bullcap4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>256</stock></variant>
+      <variant><size>M</size><color>Black</color><stock>156</stock></variant>
+      <variant><size>L</size><color>Black</color><stock>487</stock></variant>
+      <variant><size>OS</size><color>Black</color><stock>246</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Essential Beanie | NOIRWEAR</metaTitle>
+      <metaDescription>Premium wool blend beanie from NOIRWEAR essentials.</metaDescription>
+      <urlHandle>essential-beanie</urlHandle>
+    </seo>
+    <createdDate>2026-05-09</createdDate>
+    <updatedDate>2026-05-16</updatedDate>
+  </product>
+  <product id="NW-SWT-006">
+    <name>Classic Crewneck</name>
+    <sku>NW-SWT-006</sku>
+    <category>Sweatshirts</category>
+    <collection>Essentials</collection>
+    <price>1699.99</price>
+    <comparePrice>1999.99</comparePrice>
+    <costPerItem>799.99</costPerItem>
+    <description>Heavyweight fleece crewneck. A wardrobe staple reimagined with refined construction.</description>
+    <status>Active</status>
+    <tags>crewneck,sweatshirt,essentials,</tags>
+    <images>
+      <image type="main">src/photos/sweater1.png</image>
+      <image type="side">src/photos/sweater2.png</image>
+      <image type="back">src/photos/sweater3.png</image>
+      <image type="detail">src/photos/sweater4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>20</stock></variant>
+      <variant><size>M</size><color>Gray</color><stock>353</stock></variant>
+      <variant><size>L</size><color>Black</color><stock>32</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Classic Crewneck | NOIRWEAR</metaTitle>
+      <metaDescription>Heavyweight crewneck sweatshirt from NOIRWEAR essentials.</metaDescription>
+      <urlHandle>classic-crewneck</urlHandle>
+    </seo>
+    <createdDate>2026-05-11</createdDate>
+    <updatedDate>2026-05-12</updatedDate>
+  </product>
+  <product id="NW-SHO-007">
+    <name>Minimal Leather Sneakers</name>
+    <sku>NW-SHO-007</sku>
+    <category>Footwear</category>
+    <collection>Limited Edition</collection>
+    <price>8999.99</price>
+    <comparePrice>10899.99</comparePrice>
+    <costPerItem>5999.99</costPerItem>
+    <description>Clean silhouette leather sneakers with minimal branding. Vulcanized sole for durability.</description>
+    <status>Active</status>
+    <tags>sneakers,leather,footwear,limited</tags>
+    <images>
+      <image type="main">src/photos/sneaker1.png</image>
+      <image type="side">src/photos/sneaker2.png</image>
+      <image type="back">src/photos/sneaker3.png</image>
+      <image type="detail">src/photos/sneaker4.png</image>
+    </images>
+    <variants>
+      <variant><size>40</size><color>Black</color><stock>3</stock></variant>
+      <variant><size>41</size><color>Black</color><stock>2</stock></variant>
+      <variant><size>41</size><color>White</color><stock>3</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Minimal Leather Sneakers | NOIRWEAR</metaTitle>
+      <metaDescription>Clean minimal leather sneakers. Limited edition from NOIRWEAR.</metaDescription>
+      <urlHandle>minimal-leather-sneakers</urlHandle>
+    </seo>
+    <createdDate>2026-05-01</createdDate>
+    <updatedDate>2026-05-14</updatedDate>
+  </product>
+  <product id="NW-BAG-008">
+    <name>Canvas Tote Bag</name>
+    <sku>NW-BAG-008</sku>
+    <category>Accessories</category>
+    <collection>Essentials</collection>
+    <price>499.99</price>
+    <comparePrice>599.99</comparePrice>
+    <costPerItem>259.99</costPerItem>
+    <description>Heavy-duty canvas tote with minimal NOIRWEAR branding. Internal zip pocket.</description>
+    <status>Active</status>
+    <tags>tote,canvas,accessories,bag</tags>
+    <images>
+      <image type="main">src/photos/tote1.png</image>
+      <image type="side">src/photos/tote2.png</image>
+      <image type="back">src/photos/tote3.png</image>
+      <image type="detail">src/photos/tote4.png</image>
+    </images>
+    <variants>
+      <variant><size>OS</size><color>Black</color><stock>143</stock></variant>
+      <variant><size>OS</size><color>Gray</color><stock>739</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Canvas Tote Bag | NOIRWEAR</metaTitle>
+      <metaDescription>Heavy-duty canvas tote bag from NOIRWEAR essentials collection.</metaDescription>
+      <urlHandle>canvas-tote-bag</urlHandle>
+    </seo>
+    <createdDate>2026-05-06</createdDate>
+    <updatedDate>2026-05-09</updatedDate>
+  </product>
+  <product id="NW-PNT-009">
+    <name>Utility Cargo Pants</name>
+    <sku>NW-PNT-009</sku>
+    <category>Pants</category>
+    <collection>Winter 2026</collection>
+    <price>599.99</price>
+    <comparePrice>899.99</comparePrice>
+    <costPerItem>259.99</costPerItem>
+    <description>Technical cargo pants with multiple utility pockets. Relaxed straight fit for everyday wear.</description>
+    <status>Draft</status>
+    <tags>cargo,utility,pants,winter</tags>
+    <images>
+      <image type="main">src/photos/cargopant1.png</image>
+      <image type="side">src/photos/cargopant2.png</image>
+      <image type="back">src/photos/cargopant3.png</image>
+      <image type="detail">src/photos/cargopant4.png</image>
+    </images>
+    <variants>
+      <variant><size>S</size><color>Black</color><stock>0</stock></variant>
+      <variant><size>M</size><color>Grey</color><stock>0</stock></variant>
+    </variants>
+    <seo>
+      <metaTitle>Utility Cargo Pants | NOIRWEAR</metaTitle>
+      <metaDescription>Technical cargo pants from NOIRWEAR Winter 2026 collection.</metaDescription>
+      <urlHandle>utility-cargo-pants</urlHandle>
+    </seo>
+    <createdDate>2026-05-01</createdDate>
+    <updatedDate>2026-05-15</updatedDate>
+  </product>
+</products>
